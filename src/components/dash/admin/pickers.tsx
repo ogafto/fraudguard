@@ -3,9 +3,10 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Plan } from "@/lib/content";
-import { IconSearch } from "../../icons";
+import { McItem } from "../../mc-ui";
 import { McHead } from "../../mc-head";
 import { EASE } from "../../ui";
+import { CopyLabel } from "../ui";
 
 export type PickUser = { email: string; nick: string; verified: boolean };
 export type Billing = "monthly" | "lifetime";
@@ -83,7 +84,7 @@ export function UserPicker({
               <McHead name={selected.nick} className="size-9 rounded-lg" />
             ) : (
               <span className="flex size-9 items-center justify-center rounded-lg bg-white/[0.05] shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
-                <IconSearch className="size-4 text-dim" />
+                <McItem name="search" className="size-[18px]" />
               </span>
             )}
           </motion.span>
@@ -98,9 +99,7 @@ export function UserPicker({
             <span className="text-[14px] text-dim">{allowEmpty ? emptyLabel : "Wybierz konto klienta"}</span>
           )}
         </span>
-        <motion.svg viewBox="0 0 16 16" className="size-3.5 text-dim" animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25 }} aria-hidden>
-          <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </motion.svg>
+        <McItem name="next" className={`size-4 transition-transform duration-300 ${open ? "-rotate-90" : "rotate-90"}`} />
       </button>
 
       <AnimatePresence>
@@ -111,10 +110,10 @@ export function UserPicker({
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.2, ease: EASE }}
             style={{ transformOrigin: "50% 0%" }}
-            className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-xl bg-[#131416] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.1),0_24px_60px_-16px_rgba(0,0,0,0.95)]"
+            className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-xl bg-[#131416] shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_24px_60px_-16px_rgba(0,0,0,0.95)]"
           >
             <div className="flex items-center gap-2 border-b border-line px-3">
-              <IconSearch className="size-3.5 text-dim" />
+              <McItem name="search" className="size-3" />
               <input
                 ref={input}
                 value={q}
@@ -158,9 +157,7 @@ export function UserPicker({
                         </span>
                         {!u.verified && <span className="relative rounded-md bg-warn/10 px-1.5 py-0.5 text-[11px] text-warn">bez weryfikacji</span>}
                         {u.email === value && (
-                          <svg viewBox="0 0 16 16" className="relative size-4 text-fg" aria-hidden>
-                            <path d="m4 8.5 2.5 2.5L12 5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                          </svg>
+                          <McItem name="confirm" className="relative size-[18px]" />
                         )}
                       </>
                     ) : (
@@ -197,7 +194,7 @@ export function PlanPicker({ plans, value, onChange, billing }: { plans: Plan[];
             {on && (
               <motion.span
                 layoutId={`plan-${id}`}
-                className="absolute inset-0 rounded-xl bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.4)]"
+                className="absolute inset-0 rounded-xl bg-white/[0.06] shadow-[0_0_0_1px_rgba(255,255,255,0.4)]"
                 transition={{ type: "spring", stiffness: 480, damping: 36 }}
               />
             )}
@@ -234,7 +231,7 @@ export function BillingPicker({ value, onChange }: { value: Billing; onChange: (
   const id = useId();
   const items: { value: Billing; label: string; sub: string }[] = [
     { value: "monthly", label: "30 dni", sub: "odnawiane ręcznie" },
-    { value: "lifetime", label: "Dożywotnio", sub: "bez wygaśnięcia" },
+    { value: "lifetime", label: "Lifetime", sub: "bez wygaśnięcia" },
   ];
   return (
     <div className="grid grid-cols-2 gap-1 rounded-2xl bg-white/[0.03] p-1 shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
@@ -296,19 +293,7 @@ export function SuccessKey({ text, licenseKey, onClose }: { text: string; licens
           />
         ))}
         <motion.span className="absolute inset-0 rounded-full bg-fg" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 16 }} />
-        <svg viewBox="0 0 24 24" className="relative size-7 text-bg" aria-hidden>
-          <motion.path
-            d="m6 12.5 4 4 8-9"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 0.45, ease: EASE, delay: 0.2 }}
-          />
-        </svg>
+        <McItem name="confirm" className="relative size-9" />
       </div>
       <p className="mt-6 max-w-[400px] text-[14px] leading-relaxed text-muted">{text}</p>
       <button
@@ -321,9 +306,7 @@ export function SuccessKey({ text, licenseKey, onClose }: { text: string; licens
         className="group mt-5 flex w-full items-center gap-3 rounded-xl bg-black/30 px-4 py-3.5 text-left shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] transition-colors hover:bg-black/40"
       >
         <span className="min-w-0 flex-1 truncate font-mono text-[15px] tracking-wide">{licenseKey}</span>
-        <motion.span key={String(copied)} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className={`text-[12.5px] ${copied ? "text-ok" : "text-dim group-hover:text-muted"}`}>
-          {copied ? "Skopiowano" : "Kopiuj"}
-        </motion.span>
+        <CopyLabel copied={copied} />
       </button>
       <button type="button" onClick={onClose} className="mt-6 h-10 w-full rounded-full bg-fg text-[14px] font-medium text-bg transition-colors hover:bg-[#e4e5e7]">
         Gotowe

@@ -91,12 +91,59 @@ const SCHEMA = [
   `alter table licenses add column if not exists expires_at timestamptz`,
   `alter table users add column if not exists role text not null default 'client'`,
   `alter table users add column if not exists email_verified_at timestamptz`,
+  `create table if not exists servers (
+    id text primary key,
+    user_id text not null references users(id) on delete cascade,
+    license_id text not null references licenses(id) on delete cascade,
+    token_hash text not null,
+    name text not null default '',
+    address text not null default '',
+    version text not null default '',
+    plugin_version text not null default '',
+    players int not null default 0,
+    max_players int not null default 0,
+    tps real not null default 20,
+    mspt real not null default 0,
+    last_seen timestamptz not null default now(),
+    created_at timestamptz not null default now()
+  )`,
+  `create index if not exists servers_user_id on servers (user_id)`,
+  `create table if not exists alerts (
+    id text primary key,
+    user_id text not null references users(id) on delete cascade,
+    server_id text references servers(id) on delete set null,
+    player text not null,
+    uuid text not null default '',
+    check_name text not null,
+    check_type text not null default '',
+    vl int not null default 0,
+    action text not null default 'flag',
+    details text not null default '',
+    created_at timestamptz not null default now()
+  )`,
+  `create index if not exists alerts_user_created on alerts (user_id, created_at desc)`,
+  `alter table servers add column if not exists label text not null default ''`,
+  `alter table servers add column if not exists settings jsonb`,
   `create table if not exists releases (
     id text primary key,
     version text not null,
     notes text not null default '',
     url text not null,
     created_at timestamptz not null default now()
+  )`,
+  `create table if not exists release_chunks (
+    upload text not null,
+    part int not null,
+    data text not null,
+    created_at timestamptz not null default now(),
+    primary key (upload, part)
+  )`,
+  `create table if not exists release_files (
+    version text primary key,
+    upload text not null,
+    jar_from int not null,
+    code text not null,
+    hash text not null
   )`,
 ];
 

@@ -1,0 +1,38 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="parts.js"></script>
+<style>
+.big{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-size:1060px;font-weight:900;letter-spacing:-.07em;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.09);white-space:nowrap}
+.bigfill{position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);font-size:1060px;font-weight:900;letter-spacing:-.07em;line-height:1;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 70%);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.spot{position:absolute;left:50%;top:50%;width:1100px;height:800px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,255,255,.10),transparent)}
+.center{position:absolute;left:0;right:0;top:300px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.logo-wrap{position:relative;width:170px;height:170px;border-radius:44px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 0 1px rgba(255,255,255,.12),0 40px 100px -30px rgba(0,0,0,.9),0 0 120px rgba(255,255,255,.08)}
+.name{margin-top:46px;font-size:120px;font-weight:700;letter-spacing:-.05em;line-height:1}
+.soon{margin-top:18px;font-size:64px;font-weight:700;letter-spacing:-.04em;color:#6d727b}
+.chip{position:absolute;display:flex;align-items:center;gap:14px;padding:16px 22px;border-radius:20px;background:rgba(17,18,20,.86);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(255,255,255,.1),0 30px 60px -20px rgba(0,0,0,.9);font-size:22px;white-space:nowrap}
+.chip small{display:block;font-size:16px;color:#6d727b;margin-top:2px}
+.pill{font-size:15px;font-weight:600;padding:4px 10px;border-radius:8px}
+.danger{color:#ef5a5a;background:rgba(239,90,90,.12)}.warn{color:#e8b04b;background:rgba(232,176,75,.12)}.ok{color:#4cc38a;background:rgba(76,195,138,.12)}
+.ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+.ic img{width:26px;height:26px;image-rendering:pixelated}
+.blur{filter:blur(2.5px);opacity:.55}
+.foot{position:absolute;bottom:64px;left:0;right:0;display:flex;justify-content:center}
+</style></head><body><div class="stage">
+<div class="grid" style="mask-image:radial-gradient(ellipse 55% 55% at 50% 50%,#000,transparent);-webkit-mask-image:radial-gradient(ellipse 55% 55% at 50% 50%,#000,transparent)"></div>
+<div class="bigfill">1.0</div><div class="big">1.0</div>
+<div class="spot"></div>
+<div class="center"><div class="logo-wrap" id="lg"></div><div class="name">FraudGuard 1.0</div><div class="soon">Release soon.</div></div>
+<div id="chips"></div>
+<div class="foot" id="foot"></div>
+</div>
+<script>
+document.getElementById("lg").innerHTML = logo(96);
+document.getElementById("foot").innerHTML = discordLine();
+const chips = [
+ {x:150,y:190,html:`<span class="ic">${head(30,6)}</span><div><b>aftoxd</b> <span class="pill danger">ban</span><small>KillAura (C) · VL 20</small></div>`},
+ {x:1450,y:170,html:`<span class="ic"><img src="${MC}item/diamond_sword.png"></span><div>Reach (A) <span class="pill warn">VL 12</span><small>dystans 3.51, limit 3.22</small></div>`},
+ {x:120,y:640,cls:"blur",html:`<span class="ic"><img src="${MC}item/feather.png"></span><div>Speed (A) <span class="pill warn">VL 7</span><small>prędkość 0.41, limit 0.31</small></div>`},
+ {x:1480,y:630,html:`<span class="ic"><img src="${MC}item/comparator.png"></span><div>Survival <span class="pill ok">online</span><small>TPS 20.0 · 1 284 graczy</small></div>`},
+ {x:330,y:420,cls:"blur",html:`<span class="ic"><img src="${MC}item/grass_block.png"></span><div>Scaffold (A)<small>blok na niewidocznej ścianie</small></div>`},
+ {x:1330,y:420,cls:"blur",html:`<span class="ic"><img src="${MC}item/command_block.gif"></span><div>/fg info aftoxd<small>Ping 38 ms · 1.21.4</small></div>`},
+];
+document.getElementById("chips").innerHTML = chips.map(c=>`<div class="chip ${c.cls||""}" style="left:${c.x}px;top:${c.y}px">${c.html}</div>`).join("");
+</script></body></html>

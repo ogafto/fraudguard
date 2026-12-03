@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Pixelify_Sans } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 import { Providers } from "@/components/providers";
@@ -13,13 +14,14 @@ const geistMono = Geist_Mono({
   subsets: ["latin", "latin-ext"],
 });
 
-const pixel = Pixelify_Sans({
-  variable: "--font-pixelify",
-  subsets: ["latin", "latin-ext"],
-  weight: ["400", "500"],
+const pixel = localFont({
+  src: "./fonts/minecraft.woff",
+  variable: "--font-minecraft",
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://fraudguard.pl"),
   title: "FraudGuard | Minecraft Anti-Cheat",
   description:
     "Anticheat nowej generacji dla serwerów Minecraft. Wrzucasz plugin, restartujesz serwer, a każdy pakiet, tick i gracz jest analizowany w czasie rzeczywistym.",

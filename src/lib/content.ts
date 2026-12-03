@@ -20,7 +20,6 @@ export type PricingContent = {
   lifetimeNote: string;
   featuredBadge: string;
   buttonPrefix: string;
-  footnote: string;
   plans: Plan[];
 };
 
@@ -34,15 +33,17 @@ export const CONTENT_KEYS: ContentKey[] = ["home", "pricing", "faq", "terms", "p
 
 const legal = (d: LegalDoc): LegalContent => ({ title: d.title, lead: d.lead, updated: d.updated, sections: d.sections });
 
+const PLAN_FEATURES = ["Wszystkie checki", "Alerty w grze i komendy", "Menu podglądu gracza", "Panel webowy i statystyki", "Alerty na Discordzie", "Historia zmian konfiguracji", "Wsparcie na Discordzie", "Aktualizacje"];
+
 export const DEFAULT_CONTENT: ContentMap = {
   home: {
     hero: {
-      badgeTag: "2.0",
-      badgeShort: "Nowy silnik detekcji",
-      badgeLong: "Nowy silnik detekcji jest już dostępny",
+      badgeTag: "Dołącz",
+      badgeShort: "Najwięcej info na Discordzie",
+      badgeLong: "Najwięcej informacji znajdziesz na Discordzie",
       title1: "Cheaterzy nie mają",
       title2: "żadnych szans.",
-      lead: "Anticheat dla serwerów Minecraft, który analizuje każdy pakiet w czasie rzeczywistym. Wrzucasz plugin, restartujesz serwer i masz spokój.",
+      lead: "Anticheat dla serwerów Minecraft, który analizuje każdy pakiet na żywo. Wrzucasz plugin, restartujesz serwer i masz spokój.",
       primaryCta: "Zacznij teraz",
       secondaryCta: "Zobacz cennik",
     },
@@ -66,27 +67,27 @@ export const DEFAULT_CONTENT: ContentMap = {
         },
         {
           tab: "Komendy",
-          title: "Jedna komenda. Wszystko o graczu.",
-          body: "Profil, historia flag i ban z powodem pod /fg. Podpowiedzi działają dokładnie tak, jak w vanilli.",
-          points: ["/fg info i /fg logs", "/fg ban z gotowym powodem", "Podpowiedzi przy wpisywaniu"],
+          title: "Jedna komenda. Cały anticheat.",
+          body: "Menu gracza, teleport, ban i status licencji pod /fg. Podpowiedzi działają dokładnie tak, jak w vanilli.",
+          points: ["/fg status z licencją i checkami", "/fg ban z własnym powodem", "Podpowiedzi przy wpisywaniu"],
         },
         {
           tab: "Menu",
-          title: "Cała historia gracza w jednym menu.",
-          body: "/fg gui otwiera menu z flagami w podziale na kategorie, teleportem i banem. Bez wpisywania czegokolwiek.",
-          points: ["Flagi według kategorii", "Ban z gotowym powodem", "Historia z 30 dni"],
+          title: "Wszystko o graczu w jednym menu.",
+          body: "/fg i nick otwiera menu z historią flag, teleportem i banem. Reszta to już tylko klikanie.",
+          points: ["Ryzyko, ping i wersja gracza", "Historia flag z tej sesji", "Ban po potwierdzeniu"],
         },
         {
           tab: "Discord",
           title: "Wiesz o wszystkim, nawet poza grą.",
-          body: "Każda flaga, kick i ban trafia na kanał Twojego serwera na Discordzie, ze skinem gracza i wszystkimi szczegółami.",
-          points: ["Webhook w 30 sekund", "Osobne kanały na bany", "Wszystkie serwery razem"],
+          body: "Flagi, kicki i bany trafiają na kanał Twojego serwera na Discordzie, ze skinem gracza i wszystkimi szczegółami.",
+          points: ["Webhook w 30 sekund", "Nazwa serwera w każdym alercie", "Wszystkie serwery razem"],
         },
         {
           tab: "Panel",
-          title: "Zmieniasz czułość. Bez restartu.",
-          body: "Każdy check ustawiasz w panelu. Serwery dostają zmiany od razu, bez przeładowania pluginu i bez wchodzenia na FTP.",
-          points: ["Czułość dla każdego checka", "Wiele serwerów naraz", "Historia zmian"],
+          title: "Twoje serwery w jednym miejscu.",
+          body: "Serwer pojawia się w panelu sam, gdy plugin się połączy. Widzisz, co się na nim dzieje, a ustawienia zmieniasz bez restartu.",
+          points: ["Gracze, TPS i tick każdego serwera", "Osobne ustawienia dla każdego serwera", "Zmiany bez restartu i FTP"],
         },
       ],
     },
@@ -98,12 +99,11 @@ export const DEFAULT_CONTENT: ContentMap = {
     title1: "Prosty cennik.",
     title2: "Bez niespodzianek.",
     monthlyLabel: "Miesięcznie",
-    lifetimeLabel: "Dożywotnio",
-    monthlyNote: "miesięcznie, anulujesz kiedy chcesz",
+    lifetimeLabel: "Lifetime",
+    monthlyNote: "miesięcznie",
     lifetimeNote: "jednorazowo, na zawsze",
     featuredBadge: "Najczęściej wybierany",
     buttonPrefix: "Wybierz",
-    footnote: "Płatności przyjmujemy na naszym Discordzie. Wybierz plan, a zakup dokończysz z nami na serwerze.",
     plans: [
       {
         id: "starter",
@@ -113,7 +113,7 @@ export const DEFAULT_CONTENT: ContentMap = {
         lifetime: 149,
         featured: false,
         lead: "",
-        features: ["1 serwer", "Alerty w grze i komendy", "Menu podglądu gracza", "Aktualizacje"],
+        features: ["1 serwer", ...PLAN_FEATURES],
       },
       {
         id: "pro",
@@ -122,18 +122,18 @@ export const DEFAULT_CONTENT: ContentMap = {
         monthly: 59,
         lifetime: 299,
         featured: true,
-        lead: "Wszystko ze Startera, plus",
-        features: ["Do 3 serwerów", "Panel webowy i statystyki", "Alerty na Discordzie", "Historia zmian konfiguracji", "Priorytetowe wsparcie"],
+        lead: "",
+        features: ["Do 3 serwerów", ...PLAN_FEATURES],
       },
       {
         id: "network",
         name: "Network",
-        who: "Sieć serwerów z proxy i własnymi wymaganiami.",
+        who: "Sieć, która ciągle dokłada nowe serwery.",
         monthly: 129,
         lifetime: 599,
         featured: false,
-        lead: "Wszystko z Pro, plus",
-        features: ["Bez limitu serwerów", "Synchronizacja proxy", "Dedykowany opiekun"],
+        lead: "",
+        features: ["Bez limitu serwerów", ...PLAN_FEATURES],
       },
     ],
   },
@@ -152,9 +152,9 @@ export const DEFAULT_CONTENT: ContentMap = {
         a: "Każdy check jest kalibrowany pod lagi, ping i nietypowe sytuacje jak knockback, lód czy slime. Kary działają progowo, więc zanim dojdzie do bana, gracz musi wielokrotnie i jednoznacznie łamać zasady.",
       },
       { q: "Jak duży jest wpływ na wydajność serwera?", a: "Średnio około 0.2 ms na tick. Analiza pakietów odbywa się asynchronicznie, poza głównym wątkiem serwera." },
-      { q: "Na ilu serwerach mogę używać licencji?", a: "Starter obejmuje jeden serwer, Pro do trzech, a Network nie ma limitu. Plan zmienisz w panelu klienta." },
-      { q: "Czy działa na sieci z Velocity lub BungeeCord?", a: "Tak. W planie Network flagi i kary są synchronizowane między wszystkimi serwerami w sieci." },
-      { q: "Jak wygląda wsparcie?", a: "Zespół odpowiada na Discordzie. W planach Pro i Network masz priorytet w kolejce." },
+      { q: "Na ilu serwerach mogę używać licencji?", a: "Starter obejmuje jeden serwer, Pro do trzech, a Network nie ma limitu. Funkcje są wszędzie takie same. Pakiet zmienisz na Discordzie." },
+      { q: "Czy działa na sieci z Velocity lub BungeeCord?", a: "Tak. Wgrywasz plugin na każdy serwer za proxy, a w panelu widzisz je wszystkie w jednym miejscu." },
+      { q: "Jak wygląda wsparcie?", a: "Zespół odpowiada na Discordzie, tak samo w każdym pakiecie." },
     ],
   },
   terms: legal(TERMS),
@@ -200,7 +200,7 @@ export const CONTENT_DOCS: Record<ContentKey, { label: string; desc: string; hre
         key: "hero",
         label: "Hero",
         fields: [
-          t("badgeTag", "Plakietka: znacznik", "Krótki tekst w jasnym kółku, np. 2.0.", 12),
+          t("badgeTag", "Plakietka: znacznik", "Krótki tekst obok ikony Discorda, np. Dołącz. Link prowadzi na Discorda ustawionego w Integracjach.", 12),
           t("badgeShort", "Plakietka: tekst na telefonie"),
           t("badgeLong", "Plakietka: tekst na komputerze"),
           t("title1", "Nagłówek, pierwsza linia"),
@@ -245,19 +245,18 @@ export const CONTENT_DOCS: Record<ContentKey, { label: string; desc: string; hre
   },
   pricing: {
     label: "Cennik",
-    desc: "Plany, ceny miesięczne i dożywotnie, listy funkcji i wyróżniony plan.",
+    desc: "Plany, ceny miesięczne i lifetime, listy funkcji i wyróżniony plan.",
     href: "/#pricing",
     fields: [
       t("eyebrow", "Nadtytuł"),
       t("title1", "Tytuł, pierwsza linia"),
       t("title2", "Tytuł, druga linia"),
       t("monthlyLabel", "Przełącznik: miesięcznie"),
-      t("lifetimeLabel", "Przełącznik: dożywotnio"),
+      t("lifetimeLabel", "Przełącznik: lifetime"),
       t("monthlyNote", "Dopisek pod ceną miesięczną"),
-      t("lifetimeNote", "Dopisek pod ceną dożywotnią"),
+      t("lifetimeNote", "Dopisek pod ceną lifetime"),
       t("featuredBadge", "Etykieta wyróżnionego planu"),
       t("buttonPrefix", "Przycisk planu", "Przed nazwą planu, np. Wybierz → Wybierz Pro."),
-      ta("footnote", "Informacja pod cennikiem", "Link prowadzi na Discorda ustawionego w Integracjach."),
       {
         kind: "list",
         key: "plans",
@@ -270,7 +269,7 @@ export const CONTENT_DOCS: Record<ContentKey, { label: string; desc: string; hre
           t("id", "Identyfikator", "Używany w zakupach i licencjach. Zostaw puste, a utworzy się z nazwy.", 30),
           ta("who", "Dla kogo", undefined, 200),
           { kind: "number", key: "monthly", label: "Cena miesięczna", suffix: "zł", min: 0, max: 100000 },
-          { kind: "number", key: "lifetime", label: "Cena dożywotnia", suffix: "zł", min: 0, max: 100000 },
+          { kind: "number", key: "lifetime", label: "Cena lifetime", suffix: "zł", min: 0, max: 100000 },
           { kind: "toggle", key: "featured", label: "Wyróżniony plan", hint: "Jasny przycisk i etykieta. Zwykle jeden plan." },
           t("lead", "Nad listą funkcji", "Np. Wszystko z Pro, plus. Może zostać puste."),
           { kind: "strings", key: "features", label: "Funkcje", item: "funkcja", max: 12 },

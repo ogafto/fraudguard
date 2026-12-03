@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState, type ReactNode } from "react";
 import type { Field } from "@/lib/content";
+import { McItem } from "../../../mc-ui";
 import { EASE } from "../../../ui";
 import { Input, Toggle } from "../../ui";
 
@@ -47,22 +48,15 @@ function IconBtn({ label, onClick, disabled, children }: { label: string; onClic
       disabled={disabled}
       className="flex size-7 items-center justify-center rounded-md text-dim transition-colors hover:bg-white/[0.06] hover:text-fg disabled:pointer-events-none disabled:opacity-30"
     >
-      <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        {children}
-      </svg>
+      {children}
     </button>
   );
 }
 
-const UP = <path d="M8 12.5v-9M4 7l4-3.5L12 7" />;
-const DOWN = <path d="M8 3.5v9M4 9l4 3.5L12 9" />;
-const COPY = (
-  <>
-    <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
-    <path d="M10.5 5.5V3.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" />
-  </>
-);
-const TRASH = <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" />;
+const UP = <McItem name="next" className="size-4 -rotate-90" />;
+const DOWN = <McItem name="next" className="size-4 rotate-90" />;
+const COPY = <McItem name="paper" className="size-4" />;
+const TRASH = <McItem name="lava" className="size-4" />;
 
 function ItemTools({ i, n, onMove, onCopy, onRemove, fixed }: { i: number; n: number; onMove: (to: number) => void; onCopy?: () => void; onRemove?: () => void; fixed?: boolean }) {
   return (

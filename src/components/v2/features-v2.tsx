@@ -7,60 +7,16 @@ import { IconDiscord } from "../icons";
 import { FEATURE_EVENT } from "../nav";
 import { McItem } from "../mc-ui";
 import { EASE, FadeIn, Reveal, SectionHeading } from "../ui";
-import { AlertsDemo, CommandDemo, ConfigDemo, DiscordDemo, GuiDemo, type DemoProps } from "./mc-demos";
-
-type Feature = {
-  tab: string;
-  icon: ReactNode;
-  title: string;
-  body: string;
-  points: string[];
-  Demo: ComponentType<DemoProps>;
-};
+import { AlertsDemo, CommandDemo, DiscordDemo, GuiDemo, ServerDemo, type DemoProps } from "./mc-demos";
 
 const ICON = "size-4 shrink-0";
 
-const BASE: Feature[] = [
-  {
-    tab: "Alerty",
-    icon: <McItem name="sword" className={ICON} />,
-    title: "Widzisz cheatera, zanim ktoś go zgłosi.",
-    body: "Alert pojawia się na czacie administracji w chwili, gdy gracz nie przejdzie checka. Najedź, żeby zobaczyć szczegóły, kliknij i jesteś przy nim.",
-    points: ["Widoczne tylko dla administracji", "Szczegóły po najechaniu", "Teleport jednym kliknięciem"],
-    Demo: AlertsDemo,
-  },
-  {
-    tab: "Komendy",
-    icon: <McItem name="command" className={ICON} />,
-    title: "Jedna komenda. Wszystko o graczu.",
-    body: "Profil, historia flag i ban z powodem pod /fg. Podpowiedzi działają dokładnie tak, jak w vanilli.",
-    points: ["/fg info i /fg logs", "/fg ban z gotowym powodem", "Podpowiedzi przy wpisywaniu"],
-    Demo: CommandDemo,
-  },
-  {
-    tab: "Menu",
-    icon: <McItem name="head" head="aftoxd" className={ICON} />,
-    title: "Cała historia gracza w jednym menu.",
-    body: "/fg gui otwiera menu z flagami w podziale na kategorie, teleportem i banem. Bez wpisywania czegokolwiek.",
-    points: ["Flagi według kategorii", "Ban z gotowym powodem", "Historia z 30 dni"],
-    Demo: GuiDemo,
-  },
-  {
-    tab: "Discord",
-    icon: <IconDiscord className={ICON} />,
-    title: "Wiesz o wszystkim, nawet poza grą.",
-    body: "Każda flaga, kick i ban trafia na kanał Twojego serwera na Discordzie, ze skinem gracza i wszystkimi szczegółami.",
-    points: ["Webhook w 30 sekund", "Osobne kanały na bany", "Wszystkie serwery razem"],
-    Demo: DiscordDemo,
-  },
-  {
-    tab: "Panel",
-    icon: <McItem name="comparator" className={ICON} />,
-    title: "Zmieniasz czułość. Bez restartu.",
-    body: "Każdy check ustawiasz w panelu. Serwery dostają zmiany od razu, bez przeładowania pluginu i bez wchodzenia na FTP.",
-    points: ["Czułość dla każdego checka", "Wiele serwerów naraz", "Historia zmian"],
-    Demo: ConfigDemo,
-  },
+const BASE: { icon: ReactNode; Demo: ComponentType<DemoProps> }[] = [
+  { icon: <McItem name="sword" className={ICON} />, Demo: AlertsDemo },
+  { icon: <McItem name="command" className={ICON} />, Demo: CommandDemo },
+  { icon: <McItem name="head" head="aftoxd" className={ICON} />, Demo: GuiDemo },
+  { icon: <IconDiscord className={ICON} />, Demo: DiscordDemo },
+  { icon: <McItem name="comparator" className={ICON} />, Demo: ServerDemo },
 ];
 
 function Playing({ Demo }: { Demo: ComponentType<DemoProps> }) {
@@ -103,7 +59,7 @@ export function FeaturesV2() {
     <section id="features" className="relative px-4 py-28 sm:px-6 md:py-40">
       <div className="mx-auto max-w-[1200px]">
         <div className="grid items-end gap-8 md:grid-cols-[1fr_auto]">
-          <SectionHeading eyebrow={copy.eyebrow} title={[copy.title1, "\n", copy.title2]} />
+          <SectionHeading icon="star" eyebrow={copy.eyebrow} title={[copy.title1, "\n", copy.title2]} />
           <FadeIn delay={0.15} className="max-w-[340px] text-[16px] leading-relaxed text-muted">
             {copy.intro}
           </FadeIn>

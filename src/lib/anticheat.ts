@@ -1,13 +1,26 @@
 import { CHECK_CATEGORIES } from "./checks";
 
 export type CheckAction = "flag" | "kick" | "ban";
-export type CheckSetting = { enabled: boolean; sensitivity: 1 | 2 | 3; action: CheckAction; vl: number };
+export type CheckSetting = { enabled: boolean; action: CheckAction; vl: number };
 export type BanDuration = "1d" | "7d" | "30d" | "perm";
+
+export type AnticheatMessages = {
+  prefix: string;
+  alertLine: string;
+  verbFlag: string;
+  verbKick: string;
+  verbBan: string;
+  teleportHint: string;
+  banBroadcast: string;
+  guiTitle: string;
+};
 
 export type AnticheatSettings = {
   checks: Record<string, CheckSetting>;
   alerts: { inGame: boolean; permission: string; minVl: number; discordWebhook: string };
-  punish: { kickMessage: string; banMessage: string; banDuration: BanDuration; broadcast: boolean };
+  punish: { kickMessage: string; banMessage: string; banDuration: BanDuration; broadcast: boolean; kickCommand: string; banCommand: string };
+  messages: AnticheatMessages;
+  protect: { antiXray: boolean; oreAlerts: boolean };
   bypassPermission: string;
 };
 
@@ -19,7 +32,7 @@ const ALL_CHECKS = CHECK_CATEGORIES.flatMap((c) => c.checks);
 export function defaultSettings(): AnticheatSettings {
   return {
     checks: Object.fromEntries(
-      ALL_CHECKS.map((c) => [c.name, { enabled: c.status === "stabilny", sensitivity: 2, action: c.status === "stabilny" ? "kick" : "flag", vl: 20 } satisfies CheckSetting]),
+      ALL_CHECKS.map((c) => [c.name, { enabled: true, action: c.name === "X-Ray" ? "flag" : "kick", vl: 20 } satisfies CheckSetting]),
     ),
     alerts: { inGame: true, permission: "fraudguard.alerts", minVl: 5, discordWebhook: "" },
     punish: {
@@ -27,7 +40,20 @@ export function defaultSettings(): AnticheatSettings {
       banMessage: "Zostałeś zbanowany przez FraudGuard za {check}. Odwołanie na naszym Discordzie.",
       banDuration: "30d",
       broadcast: true,
+      kickCommand: "kick {player} {reason}",
+      banCommand: "tempban {player} {duration} {reason}",
     },
+    messages: {
+      prefix: "&8[&fFG&8] ",
+      alertLine: "{prefix}&f{player} &7{action} &f{check} &8({type}) &7VL {vl}",
+      verbFlag: "nie przeszedł",
+      verbKick: "wyrzucony za",
+      verbBan: "zbanowany za",
+      teleportHint: "&eKliknij, aby się teleportować",
+      banBroadcast: "&c{player} &7został usunięty z serwera za oszukiwanie.",
+      guiTitle: "FraudGuard » {player}",
+    },
+    protect: { antiXray: true, oreAlerts: true },
     bypassPermission: "fraudguard.bypass",
   };
 }
@@ -46,13 +72,14 @@ export function coerceSettings(input: unknown): AnticheatSettings {
     const c = (src.checks?.[name] ?? {}) as Partial<CheckSetting>;
     checks[name] = {
       enabled: typeof c.enabled === "boolean" ? c.enabled : checks[name].enabled,
-      sensitivity: clampInt(c.sensitivity, 1, 3, checks[name].sensitivity) as 1 | 2 | 3,
       action: c.action === "flag" || c.action === "kick" || c.action === "ban" ? c.action : checks[name].action,
       vl: clampInt(c.vl, 1, 200, checks[name].vl),
     };
   }
   const a = (src.alerts ?? {}) as Partial<AnticheatSettings["alerts"]>;
   const p = (src.punish ?? {}) as Partial<AnticheatSettings["punish"]>;
+  const m = (src.messages ?? {}) as Partial<AnticheatMessages>;
+  const pr = (src.protect ?? {}) as Partial<AnticheatSettings["protect"]>;
   const webhook = text(a.discordWebhook, 300, "").trim();
   return {
     checks,
@@ -67,6 +94,22 @@ export function coerceSettings(input: unknown): AnticheatSettings {
       banMessage: text(p.banMessage, 200, base.punish.banMessage),
       banDuration: p.banDuration && p.banDuration in BAN_LABEL ? p.banDuration : base.punish.banDuration,
       broadcast: typeof p.broadcast === "boolean" ? p.broadcast : base.punish.broadcast,
+      kickCommand: text(p.kickCommand, 200, base.punish.kickCommand).replace(/^\//, "").trim() || base.punish.kickCommand,
+      banCommand: text(p.banCommand, 200, base.punish.banCommand).replace(/^\//, "").trim() || base.punish.banCommand,
+    },
+    messages: {
+      prefix: text(m.prefix, 60, base.messages.prefix),
+      alertLine: text(m.alertLine, 200, base.messages.alertLine).trim() || base.messages.alertLine,
+      verbFlag: text(m.verbFlag, 40, base.messages.verbFlag).trim() || base.messages.verbFlag,
+      verbKick: text(m.verbKick, 40, base.messages.verbKick).trim() || base.messages.verbKick,
+      verbBan: text(m.verbBan, 40, base.messages.verbBan).trim() || base.messages.verbBan,
+      teleportHint: text(m.teleportHint, 80, base.messages.teleportHint),
+      banBroadcast: text(m.banBroadcast, 160, base.messages.banBroadcast),
+      guiTitle: text(m.guiTitle, 60, base.messages.guiTitle).trim() || base.messages.guiTitle,
+    },
+    protect: {
+      antiXray: typeof pr.antiXray === "boolean" ? pr.antiXray : base.protect.antiXray,
+      oreAlerts: typeof pr.oreAlerts === "boolean" ? pr.oreAlerts : base.protect.oreAlerts,
     },
     bypassPermission: text(src.bypassPermission, 80, base.bypassPermission).trim() || base.bypassPermission,
   };

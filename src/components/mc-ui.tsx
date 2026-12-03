@@ -54,9 +54,11 @@ export function McText({ children, className }: { children: string; className?: 
           key={i}
           style={{
             color,
-            fontWeight: bold ? 600 : undefined,
+            letterSpacing: bold ? "0.125em" : undefined,
             textDecoration: strike ? "line-through" : undefined,
-            textShadow: `0.125em 0.125em 0 ${shade(color)}`,
+            textShadow: bold
+              ? `0.125em 0 0 ${color}, 0.125em 0.125em 0 ${shade(color)}, 0.25em 0.125em 0 ${shade(color)}`
+              : `0.125em 0.125em 0 ${shade(color)}`,
           }}
         >
           {text}
@@ -72,7 +74,8 @@ const TEXTURES = {
   feather: "/mc/item/feather.png",
   clock: "/mc/item/clock_00.png",
   barrier: "/mc/item/barrier.png",
-  book: "/mc/item/writable_book.png",
+  book: "/mc/item/book.png",
+  axe: "/mc/item/netherite_axe.png",
   pearl: "/mc/item/ender_pearl.png",
   bow: "/mc/item/bow.png",
   arrow: "/mc/item/arrow.png",
@@ -91,7 +94,21 @@ const TEXTURES = {
   compass: "/mc/item/compass_00.png",
   tnt: "/mc/item/tnt.png",
   grass: "/mc/item/grass_block.png",
+  emerald: "/mc/item/emerald.png",
+  star: "/mc/item/nether_star.png",
   command: "/mc/item/command_block.gif",
+  bell: "/mc/item/bell.png",
+  key: "/mc/item/trial_key.png",
+  bundle: "/mc/item/bundle.png",
+  door: "/mc/item/oak_door.png",
+  quill: "/mc/item/writable_book.png",
+  minecart: "/mc/item/chest_minecart.png",
+  lava: "/mc/item/lava_bucket.png",
+  search: "/mc/gui/search.png",
+  letter: "/mc/gui/letter.png",
+  next: "/mc/gui/scroll_right.png",
+  confirm: "/mc/gui/confirm.png",
+  cancel: "/mc/gui/cancel.png",
   heart: "/mc/gui/heart_full.png",
   food: "/mc/gui/food_full.png",
 } as const;

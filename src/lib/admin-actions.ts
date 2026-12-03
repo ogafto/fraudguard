@@ -4,7 +4,9 @@ import { refresh } from "next/cache";
 import { CONTENT_KEYS, type ContentKey, type ContentMap } from "./content";
 import { extendLicense, findUserByEmail, createLicense, recordPurchase, setLicenseStatus, setPurchaseStatus } from "./server/admin-data";
 import { discardDraft, getEditorState, getPublishedContent, listVersions, publish, restoreVersion, saveDraft } from "./server/content";
+import { MAX_PARTS, PART_SIZE } from "./release-file";
 import { addRelease, deleteRelease } from "./server/account";
+import { acceptUpload, saveUploadPart } from "./server/plugin-code";
 import { db } from "./server/db";
 import { getCurrentUser } from "./server/session";
 
@@ -29,7 +31,7 @@ export async function addPurchaseAction(input: { email: string; planId: string; 
   if (!user) return { ok: false, message: "Nie ma konta z takim adresem e-mail. Klient musi najpierw założyć konto." };
   const plan = await findPlan(String(input.planId ?? ""));
   if (!plan) return { ok: false, message: "Wybierz plan z cennika." };
-  if (!isBilling(input.billing)) return { ok: false, message: "Wybierz okres: miesięcznie albo dożywotnio." };
+  if (!isBilling(input.billing)) return { ok: false, message: "Wybierz okres: miesięcznie albo lifetime." };
   const zl = Number(String(input.amount ?? "").replace(",", ".").replace(/\s/g, ""));
   if (!Number.isFinite(zl) || zl < 0 || zl > 1_000_000) return { ok: false, message: "Podaj kwotę w złotych, np. 59 albo 59,99." };
 
@@ -84,15 +86,29 @@ export async function grantPackageAction(input: { userId: string; planId: string
   return { ok: true, message: `${user.nick} ma teraz pakiet ${plan.name}. Ustawienia anticheata odblokowały się w jego panelu.`, licenseKey: key };
 }
 
-export async function addReleaseAction(input: { version: string; url: string; notes: string }): Promise<AdminResult> {
+const UPLOAD_ID = /^[0-9a-f-]{36}$/;
+
+export async function uploadReleasePartAction(form: FormData): Promise<AdminResult> {
   await requireAdmin();
-  const version = String(input.version ?? "").trim();
-  const url = String(input.url ?? "").trim();
-  if (!/^[0-9A-Za-z.\-+]{1,32}$/.test(version)) return { ok: false, message: "Podaj numer wersji, np. 2.1.0." };
-  if (!/^https:\/\/\S+$/.test(url)) return { ok: false, message: "Podaj link do pliku zaczynający się od https://." };
-  await addRelease({ version, url, notes: String(input.notes ?? "").slice(0, 4000) });
+  const upload = String(form.get("upload"));
+  const part = Number(form.get("part"));
+  const data = form.get("data");
+  if (!UPLOAD_ID.test(upload) || !Number.isInteger(part) || part < 0 || part >= MAX_PARTS || !(data instanceof Blob) || data.size === 0 || data.size > PART_SIZE) {
+    return { ok: false, message: "Nie udało się wgrać pliku." };
+  }
+  await saveUploadPart(upload, part, Buffer.from(await data.arrayBuffer()));
+  return { ok: true, message: "" };
+}
+
+export async function addReleaseAction(input: { upload: string; notes: string }): Promise<AdminResult> {
+  await requireAdmin();
+  const upload = String(input.upload);
+  if (!UPLOAD_ID.test(upload)) return { ok: false, message: "Wybierz plik pluginu." };
+  const res = await acceptUpload(upload);
+  if ("error" in res) return { ok: false, message: res.error };
+  await addRelease({ version: res.version, notes: String(input.notes ?? "").slice(0, 4000) });
   refresh();
-  return { ok: true, message: `Wydanie ${version} jest dostępne do pobrania w panelu klientów z pakietem.` };
+  return { ok: true, message: `Wersja ${res.version} jest już w kokpicie klientów z pakietem.` };
 }
 
 export async function deleteReleaseAction(id: string): Promise<AdminResult> {

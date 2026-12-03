@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { grantPackageAction, setUserRoleAction } from "@/lib/admin-actions";
 import type { Plan } from "@/lib/content";
 import type { AdminUser } from "@/lib/server/admin-data";
-import { IconSearch } from "../../icons";
+import { McItem } from "../../mc-ui";
 import { McHead } from "../../mc-head";
 import { Block, Input, PageHeader, Pill, Table, Td } from "../ui";
 import { Btn, date, Modal, NoticeBar, RowAction, zl, type Notice } from "./kit";
@@ -106,7 +106,7 @@ export function AdminCustomers({ users, meId, plans }: { users: AdminUser[]; meI
       <Block pad={false}>
         <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:w-72">
-            <IconSearch className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-dim" />
+            <McItem name="search" className="pointer-events-none absolute left-3 top-1/2 size-3 -translate-y-1/2" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Szukaj po nicku lub e-mailu…" className="w-full pl-8" />
           </div>
           <div className="flex flex-wrap gap-1">

@@ -23,7 +23,7 @@ const PRODUCT: { title: string; desc: string; icon: ReactNode }[] = [
   { title: "Komendy", desc: "Profil gracza i ban pod /fg", icon: <McItem name="command" className="size-[18px]" /> },
   { title: "Menu gracza", desc: "Cała historia gracza w GUI", icon: <McItem name="head" head="aftoxd" className="size-[18px]" /> },
   { title: "Alerty na Discordzie", desc: "Każda akcja na kanale administracji", icon: <IconDiscord className="size-4" /> },
-  { title: "Konfiguracja", desc: "Czułość checków bez restartu", icon: <McItem name="comparator" className="size-[18px]" /> },
+  { title: "Konfiguracja", desc: "Checki i kary bez restartu", icon: <McItem name="comparator" className="size-[18px]" /> },
 ];
 
 export const FEATURE_EVENT = "fg:feature";

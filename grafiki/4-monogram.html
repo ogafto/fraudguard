@@ -1,0 +1,27 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="parts.js"></script>
+<style>
+.beam{position:absolute;left:50%;top:-120px;width:1200px;height:900px;transform:translateX(-50%);background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,rgba(255,255,255,.10) 172deg,rgba(255,255,255,.16) 180deg,rgba(255,255,255,.10) 188deg,transparent 200deg);filter:blur(6px);mask-image:linear-gradient(#000 40%,transparent);-webkit-mask-image:linear-gradient(#000 40%,transparent)}
+.halo{position:absolute;left:50%;top:330px;width:760px;height:760px;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,255,255,.13),transparent)}
+.floor{position:absolute;left:-20%;right:-20%;bottom:-140px;height:560px;perspective:600px}
+.floor div{position:absolute;inset:0;transform:rotateX(68deg);transform-origin:50% 0;background-image:linear-gradient(to right,rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.07) 1px,transparent 1px);background-size:90px 90px;mask-image:radial-gradient(ellipse 50% 70% at 50% 0%,#000,transparent);-webkit-mask-image:radial-gradient(ellipse 50% 70% at 50% 0%,#000,transparent)}
+.mark{position:absolute;left:50%;top:110px;transform:translateX(-50%);filter:drop-shadow(0 30px 60px rgba(0,0,0,.8)) drop-shadow(0 0 60px rgba(255,255,255,.12))}
+.reflect{position:absolute;left:50%;top:560px;transform:translateX(-50%) scaleY(-1);opacity:.12;filter:blur(3px);mask-image:linear-gradient(to top,#000,transparent 60%);-webkit-mask-image:linear-gradient(to top,#000,transparent 60%)}
+.title{position:absolute;left:0;right:0;top:640px;text-align:center}
+.title h1{font-size:124px;font-weight:700;letter-spacing:-.055em;line-height:1}
+.title p{margin-top:22px;font-size:58px;font-weight:700;letter-spacing:-.04em;color:#6d727b}
+.foot{position:absolute;bottom:62px;left:0;right:0;display:flex;justify-content:center}
+.ver{position:absolute;top:70px;left:90px;font-size:22px;color:#6d727b;letter-spacing:.2em}
+.ver2{position:absolute;top:70px;right:90px;font-size:22px;color:#6d727b;letter-spacing:.2em}
+</style></head><body><div class="stage">
+<div class="beam"></div><div class="halo"></div>
+<div class="floor"><div></div></div>
+<div class="mark" id="mk"></div><div class="reflect" id="rf"></div>
+<div class="ver mono">ANTICHEAT · MINECRAFT</div><div class="ver2 mono">PAPER 1.21</div>
+<div class="title"><h1>FraudGuard <span class="silver">1.0</span></h1><p>Release soon.</p></div>
+<div class="foot" id="foot"></div>
+</div>
+<script>
+document.getElementById("mk").innerHTML = logo(440, true, "m1");
+document.getElementById("rf").innerHTML = logo(440, true, "m2");
+document.getElementById("foot").innerHTML = discordLine();
+</script></body></html>

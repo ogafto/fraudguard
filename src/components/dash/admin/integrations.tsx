@@ -14,6 +14,7 @@ import {
 } from "@/lib/integration-actions";
 import type { IntegrationName } from "@/lib/server/integrations";
 import { IconDiscord } from "../../icons";
+import { McItem } from "../../mc-ui";
 import { EASE } from "../../ui";
 import { PageHeader } from "../ui";
 
@@ -23,12 +24,7 @@ const DEFS: Record<IntegrationName, { title: string; desc: string; icon: ReactNo
   resend: {
     title: "Resend",
     desc: "Wysyłka maili: kody weryfikacyjne, linki do zmiany hasła.",
-    icon: (
-      <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" aria-hidden>
-        <rect x="3" y="5.5" width="18" height="13" rx="2.5" stroke="currentColor" strokeWidth="1.5" />
-        <path d="m3.8 7 8.2 6 8.2-6" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-      </svg>
-    ),
+    icon: <McItem name="letter" className="size-[22.5px]" />,
     docs: "https://resend.com/api-keys",
     fields: [
       { name: "apiKey", label: "Klucz API", placeholder: "re_…" },
@@ -73,18 +69,7 @@ function Result({ result }: { result: ActionResult | null }) {
         >
           <div className={`mt-4 rounded-xl px-3.5 py-3 text-[13.5px] ${result.ok ? "bg-ok/[0.07] text-ok" : "bg-danger/[0.08] text-danger"}`}>
             <div className="flex items-center gap-2">
-              <svg viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" aria-hidden>
-                <motion.path
-                  d={result.ok ? "m4 8.5 2.5 2.5L12 5.5" : "M5 5l6 6M11 5l-6 6"}
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  initial={{ pathLength: 0 }}
-                  animate={{ pathLength: 1 }}
-                  transition={{ duration: 0.4 }}
-                />
-              </svg>
+              <McItem name={result.ok ? "confirm" : "cancel"} className="size-[18px] shrink-0" />
               {result.message}
             </div>
             {result.details && result.details.length > 0 && (
@@ -146,7 +131,7 @@ function IntegrationCard({ name, fields, email, index }: { name: IntegrationName
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-white/[0.05] shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.08)]">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-white/[0.05] shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
             {def.icon}
           </span>
           <div>
@@ -229,10 +214,9 @@ function DiscordLinkCard({ discordUrl }: { discordUrl: string }) {
 
   return (
     <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease: EASE }} className="card relative overflow-hidden p-5 sm:p-6">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_80%_at_100%_0%,rgba(88,101,242,0.12),transparent_60%)]" />
       <div className="relative flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-[#5865f2] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-[#5865f2] text-white">
             <IconDiscord className="size-[18px]" />
           </span>
           <div>

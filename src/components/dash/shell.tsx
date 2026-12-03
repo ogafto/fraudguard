@@ -3,26 +3,13 @@
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type SVGProps } from "react";
-import {
-  IconBox,
-  IconCard,
-  IconChart,
-  IconGrid,
-  IconKey,
-  IconLogout,
-  IconLogs,
-  IconServer,
-  IconSliders,
-  IconUsers,
-  IconCog,
-  IconSearch,
-} from "../icons";
+import { startTransition, useEffect, useMemo, useOptimistic, useRef, useState, type ReactNode } from "react";
 import { logout } from "@/lib/auth";
 import { LogoMark } from "../logo";
 import { McHead } from "../mc-head";
+import { McItem, type SpriteName } from "../mc-ui";
 
-type NavItem = { label: string; href: string; Icon: ComponentType<SVGProps<SVGSVGElement>>; badge?: string };
+type NavItem = { label: string; href: string; icon: SpriteName; badge?: string };
 
 export type DashUser = { nick: string; email: string; role: "client" | "admin"; plan: string | null };
 
@@ -31,75 +18,73 @@ const NAV: Record<"client" | "admin", { label: string; items: NavItem[] }[]> = {
     {
       label: "Anticheat",
       items: [
-        { label: "Przegląd", href: "/panel", Icon: IconGrid },
-        { label: "Ustawienia anticheata", href: "/panel/checki", Icon: IconSliders },
-        { label: "Serwery", href: "/panel/serwery", Icon: IconServer },
+        { label: "Kokpit", href: "/panel", icon: "compass" },
+        { label: "Serwery", href: "/panel/serwery", icon: "grass" },
+        { label: "Alerty", href: "/panel/alerty", icon: "bell" },
       ],
     },
     {
       label: "Konto",
-      items: [
-        { label: "Pakiet i pobieranie", href: "/panel/licencja", Icon: IconKey },
-        { label: "Zakupy", href: "/panel/platnosci", Icon: IconCard },
-        { label: "Ustawienia konta", href: "/panel/ustawienia", Icon: IconCog },
-      ],
+      items: [{ label: "Ustawienia konta", href: "/panel/ustawienia", icon: "nametag" }],
     },
   ],
   admin: [
     {
       label: "Biznes",
       items: [
-        { label: "Przegląd", href: "/admin", Icon: IconChart },
-        { label: "Klienci", href: "/admin/klienci", Icon: IconUsers },
-        { label: "Zakupy", href: "/admin/zakupy", Icon: IconCard },
-        { label: "Licencje", href: "/admin/licencje", Icon: IconKey },
+        { label: "Przegląd", href: "/admin", icon: "spyglass" },
+        { label: "Klienci", href: "/admin/klienci", icon: "head" },
+        { label: "Zakupy", href: "/admin/zakupy", icon: "emerald" },
+        { label: "Licencje", href: "/admin/licencje", icon: "key" },
       ],
     },
     {
       label: "Strona",
-      items: [{ label: "Treści", href: "/admin/tresci", Icon: IconLogs }],
+      items: [{ label: "Treści", href: "/admin/tresci", icon: "quill" }],
     },
     {
       label: "Produkt",
       items: [
-        { label: "Wydania", href: "/admin/wydania", Icon: IconBox },
+        { label: "Wydania", href: "/admin/wydania", icon: "bundle" },
       ],
     },
     {
       label: "System",
-      items: [{ label: "Integracje", href: "/admin/integracje", Icon: IconCog }],
+      items: [{ label: "Integracje", href: "/admin/integracje", icon: "redstone" }],
     },
   ],
 };
 
 function PanelSwitch({ variant, onNavigate }: { variant: "client" | "admin"; onNavigate?: () => void }) {
   const router = useRouter();
-  const [target, setTarget] = useState(variant);
+  const [target, setTarget] = useOptimistic(variant);
   const items = [
-    { id: "client" as const, label: "Klient", href: "/panel", Icon: IconGrid },
-    { id: "admin" as const, label: "Admin", href: "/admin", Icon: IconChart },
-  ];
+    { id: "client", label: "Klient", href: "/panel", icon: "compass" },
+    { id: "admin", label: "Admin", href: "/admin", icon: "command" },
+  ] as const;
   return (
-    <div className="mt-3 grid grid-cols-2 gap-0.5 rounded-xl bg-white/[0.03] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_0_0_1px_rgba(255,255,255,0.07)]">
-      {items.map(({ id, label, href, Icon }) => (
+    <div className="mt-3 grid grid-cols-2 gap-0.5 rounded-xl bg-white/[0.03] p-1 shadow-[0_0_0_1px_rgba(255,255,255,0.07)]">
+      {items.map(({ id, label, href, icon }) => (
         <button
           key={id}
           onClick={() => {
             if (id === variant) return;
-            setTarget(id);
             onNavigate?.();
-            router.push(href);
+            startTransition(() => {
+              setTarget(id);
+              router.push(href);
+            });
           }}
           className={`relative flex h-8 items-center justify-center gap-1.5 rounded-lg text-[13px] font-medium transition-colors duration-300 ${target === id ? "text-bg" : "text-muted hover:text-fg"}`}
         >
           {target === id && (
             <motion.span
               layoutId="panel-switch"
-              className="absolute inset-0 rounded-lg bg-fg shadow-[0_6px_20px_-8px_rgba(255,255,255,0.5)]"
+              className="absolute inset-0 rounded-lg bg-fg"
               transition={{ type: "spring", stiffness: 480, damping: 36 }}
             />
           )}
-          <Icon className="relative size-3.5" />
+          <McItem name={icon} className="relative size-4" />
           <span className="relative">{label}</span>
         </button>
       ))}
@@ -107,8 +92,9 @@ function PanelSwitch({ variant, onNavigate }: { variant: "client" | "admin"; onN
   );
 }
 
-function Sidebar({ variant, user, onNavigate }: { variant: "client" | "admin"; user: DashUser; onNavigate?: () => void }) {
-  const pathname = usePathname();
+export function Sidebar({ variant, user, onNavigate, path }: { variant: "client" | "admin"; user: DashUser; onNavigate?: () => void; path?: string }) {
+  const current = usePathname();
+  const pathname = path ?? current;
   const isActive = (href: string) => (href === "/panel" || href === "/admin" ? pathname === href : pathname.startsWith(href));
 
   return (
@@ -128,7 +114,7 @@ function Sidebar({ variant, user, onNavigate }: { variant: "client" | "admin"; u
           <div key={group.label}>
             <div className="px-2.5 pb-1.5 text-[11.5px] font-medium text-dim">{group.label}</div>
             <ul className="space-y-0.5">
-              {group.items.map(({ label, href, Icon, badge }) => {
+              {group.items.map(({ label, href, icon, badge }) => {
                 const on = isActive(href);
                 return (
                   <li key={href}>
@@ -140,11 +126,11 @@ function Sidebar({ variant, user, onNavigate }: { variant: "client" | "admin"; u
                       {on && (
                         <motion.span
                           layoutId={`dash-nav-${variant}`}
-                          className="absolute inset-0 rounded-lg bg-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
+                          className="absolute inset-0 rounded-lg bg-white/[0.06]"
                           transition={{ type: "spring", stiffness: 500, damping: 38 }}
                         />
                       )}
-                      <Icon className="relative size-4" />
+                      <McItem name={icon} className="relative size-4" />
                       <span className="relative">{label}</span>
                       {badge && (
                         <span className="relative ml-auto rounded-full bg-white/[0.08] px-1.5 text-[11px] font-medium text-fg">{badge}</span>
@@ -166,7 +152,7 @@ function Sidebar({ variant, user, onNavigate }: { variant: "client" | "admin"; u
         </div>
         <form action={logout}>
           <button type="submit" className="rounded-md p-1.5 text-dim transition-colors hover:bg-white/[0.05] hover:text-fg" aria-label="Wyloguj">
-            <IconLogout className="size-4" />
+            <McItem name="door" className="size-4" />
           </button>
         </form>
       </div>
@@ -184,11 +170,11 @@ function Palette({ variant, isAdmin, onClose }: { variant: "client" | "admin"; i
   const [sel, setSel] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const all = useMemo(
-    () => [
+    (): (NavItem & { group: string })[] => [
       ...NAV[variant].flatMap((g) => g.items.map((it) => ({ ...it, group: g.label }))),
-      ...(variant === "admin" || isAdmin ? [{ label: variant === "admin" ? "Panel klienta" : "Panel admina", href: variant === "admin" ? "/panel" : "/admin", Icon: IconGrid, group: "Przejdź" }] : []),
-      { label: "Strona główna", href: "/", Icon: IconBox, group: "Przejdź" },
-      { label: "Wyloguj", href: LOGOUT, Icon: IconLogout, group: "Konto" },
+      ...(variant === "admin" || isAdmin ? [{ label: variant === "admin" ? "Panel klienta" : "Panel admina", href: variant === "admin" ? "/panel" : "/admin", icon: (variant === "admin" ? "compass" : "command") as SpriteName, group: "Przejdź" }] : []),
+      { label: "Strona główna", href: "/", icon: "grass", group: "Przejdź" },
+      { label: "Wyloguj", href: LOGOUT, icon: "door", group: "Konto" },
     ],
     [variant, isAdmin],
   );
@@ -209,14 +195,14 @@ function Palette({ variant, isAdmin, onClose }: { variant: "client" | "admin"; i
       <motion.div
         role="dialog"
         aria-label="Szukaj w panelu"
-        className="fixed inset-x-4 top-[12vh] z-[61] mx-auto max-w-[560px] overflow-hidden rounded-2xl bg-[#111214]/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.1),0_40px_100px_-20px_rgba(0,0,0,0.95)] backdrop-blur-2xl"
+        className="fixed inset-x-4 top-[12vh] z-[61] mx-auto max-w-[560px] overflow-hidden rounded-2xl bg-[#111214]/95 shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_40px_100px_-20px_rgba(0,0,0,0.95)] backdrop-blur-2xl"
         initial={{ opacity: 0, y: -16, scale: 0.97, filter: "blur(8px)" }}
         animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
         exit={{ opacity: 0, y: -8, scale: 0.98, filter: "blur(6px)" }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
       >
         <div className="flex items-center gap-3 border-b border-line px-4">
-          <IconSearch className="size-4 text-dim" />
+          <McItem name="search" className="size-3" />
           <input
             ref={input}
             value={q}
@@ -253,7 +239,7 @@ function Palette({ variant, isAdmin, onClose }: { variant: "client" | "admin"; i
                 {i === cur && (
                   <motion.span layoutId="palette-sel" className="absolute inset-0 rounded-xl bg-white/[0.06]" transition={{ type: "spring", stiffness: 600, damping: 40 }} />
                 )}
-                <it.Icon className="relative size-4" />
+                <McItem name={it.icon} className="relative size-4" />
                 <span className="relative flex-1">{it.label}</span>
                 <span className="relative text-[12px] text-dim">{it.group}</span>
               </button>
@@ -265,8 +251,9 @@ function Palette({ variant, isAdmin, onClose }: { variant: "client" | "admin"; i
   );
 }
 
-function TopBar({ variant, user, onSearch }: { variant: "client" | "admin"; user: DashUser; onSearch: () => void }) {
-  const pathname = usePathname();
+export function TopBar({ variant, user, onSearch, path }: { variant: "client" | "admin"; user: DashUser; onSearch?: () => void; path?: string }) {
+  const live = usePathname();
+  const pathname = path ?? live;
   const current = NAV[variant].flatMap((g) => g.items).find((it) => isActivePath(pathname, it.href));
   return (
     <div className="sticky top-0 z-20 hidden h-14 items-center gap-4 border-b border-line bg-bg/70 px-8 backdrop-blur-xl lg:flex">
@@ -289,10 +276,10 @@ function TopBar({ variant, user, onSearch }: { variant: "client" | "admin"; user
       <div className="ml-auto flex items-center gap-2">
         {variant === "client" ? (
           <Link
-            href="/panel/licencja"
+            href="/panel"
             className="flex items-center gap-2 rounded-full px-3 py-1.5 text-[12.5px] text-muted shadow-[0_0_0_1px_rgba(255,255,255,0.07)] transition-colors hover:text-fg"
           >
-            <span className={`size-1.5 rounded-full ${user.plan ? "animate-pulse-dot bg-ok text-ok/50" : "bg-dim"}`} />
+            <span className={`size-1.5 rounded-full ${user.plan ? "bg-ok" : "bg-dim"}`} />
             {user.plan ? `Pakiet ${user.plan} aktywny` : "Brak pakietu"}
           </Link>
         ) : null}
@@ -300,7 +287,7 @@ function TopBar({ variant, user, onSearch }: { variant: "client" | "admin"; user
           onClick={onSearch}
           className="flex h-9 w-56 items-center gap-2.5 rounded-full bg-white/[0.03] px-3.5 text-[13px] text-dim shadow-[0_0_0_1px_rgba(255,255,255,0.08)] transition-colors hover:bg-white/[0.05] hover:text-muted"
         >
-          <IconSearch className="size-3.5" />
+          <McItem name="search" className="size-3" />
           Szukaj…
           <kbd className="ml-auto font-mono text-[11px]">⌘K</kbd>
         </button>
@@ -339,7 +326,7 @@ export function DashShell({ variant, user, children }: { variant: "client" | "ad
         </Link>
         <div className="flex items-center gap-1">
         <button onClick={() => setPalette(true)} className="rounded-lg p-2 text-muted hover:text-fg" aria-label="Szukaj">
-          <IconSearch className="size-[18px]" />
+          <McItem name="search" className="size-[18px]" />
         </button>
         <button onClick={() => setOpen(true)} className="rounded-lg p-2 text-muted hover:text-fg" aria-label="Otwórz menu">
           <svg viewBox="0 0 16 16" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>

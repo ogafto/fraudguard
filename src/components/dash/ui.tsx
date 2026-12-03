@@ -1,7 +1,8 @@
 "use client";
 
-import { animate, motion, useInView } from "motion/react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { animate, AnimatePresence, motion, useInView } from "motion/react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { McItem } from "../mc-ui";
 import { EASE } from "../ui";
 
 export function PageHeader({ title, desc, actions }: { title: string; desc?: string; actions?: ReactNode }) {
@@ -112,7 +113,7 @@ export function Stat({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.55, ease: EASE, delay }}
       whileHover={{ y: -3 }}
-      className="card group p-5 transition-shadow duration-500 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_0_0_1px_rgba(255,255,255,0.14),0_20px_40px_-20px_rgba(0,0,0,0.9)]"
+      className="card group p-5 transition-shadow duration-500 hover:shadow-[0_0_0_1px_rgba(255,255,255,0.14),0_20px_40px_-20px_rgba(0,0,0,0.9)]"
     >
       <div className="text-[13px] text-muted">{label}</div>
       <div className="mt-3 flex items-end justify-between gap-3">
@@ -253,5 +254,170 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
       {...props}
       className={`h-9 rounded-lg bg-white/[0.03] px-3 text-[13.5px] text-fg outline-none shadow-[0_0_0_1px_rgba(255,255,255,0.08)] transition-shadow placeholder:text-dim focus:shadow-[0_0_0_1px_rgba(255,255,255,0.35)] ${className ?? ""}`}
     />
+  );
+}
+
+export type SelectOption = { value: string; label: string };
+
+export function Select({
+  value,
+  options,
+  onChange,
+  label,
+  placeholder = "Wybierz",
+  align = "left",
+  disabled,
+  className = "",
+}: {
+  value: string;
+  options: SelectOption[];
+  onChange: (v: string) => void;
+  label: string;
+  placeholder?: string;
+  align?: "left" | "right";
+  disabled?: boolean;
+  className?: string;
+}) {
+  const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const [open, setOpen] = useState(false);
+  const [cur, setCur] = useState(0);
+  const selected = options.find((o) => o.value === value);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) list.current?.children[cur]?.scrollIntoView({ block: "nearest" });
+  }, [open, cur]);
+
+  const show = () => {
+    setCur(Math.max(0, options.findIndex((o) => o.value === value)));
+    setOpen(true);
+  };
+  const pick = (o: SelectOption | undefined) => {
+    if (!o) return;
+    setOpen(false);
+    trigger.current?.focus();
+    if (o.value !== value) onChange(o.value);
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (!open) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        show();
+      }
+      return;
+    }
+    if (e.key === "Tab") return setOpen(false);
+    const move: Record<string, number> = { ArrowDown: Math.min(options.length - 1, cur + 1), ArrowUp: Math.max(0, cur - 1), Home: 0, End: options.length - 1 };
+    if (e.key in move) {
+      e.preventDefault();
+      setCur(move[e.key]);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      pick(options[cur]);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      setOpen(false);
+      trigger.current?.focus();
+    }
+  };
+
+  return (
+    <div ref={root} className={`relative ${className}`} onKeyDown={onKey}>
+      <button
+        ref={trigger}
+        type="button"
+        disabled={disabled}
+        onClick={() => (open ? setOpen(false) : show())}
+        role="combobox"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={`${id}-list`}
+        aria-activedescendant={open ? `${id}-${cur}` : undefined}
+        className={`flex h-9 w-full items-center gap-2 rounded-lg pl-3 pr-2 text-left text-[13.5px] transition-[background-color,box-shadow] disabled:opacity-60 ${open ? "bg-white/[0.06] shadow-[0_0_0_1px_rgba(255,255,255,0.22)]" : "bg-white/[0.03] shadow-[0_0_0_1px_rgba(255,255,255,0.08)] hover:bg-white/[0.05]"}`}
+      >
+        <span className={`min-w-0 flex-1 truncate ${selected ? "text-fg" : "text-muted"}`}>{selected?.label ?? placeholder}</span>
+        <McItem name="next" className={`size-4 shrink-0 transition-transform duration-300 ${open ? "-rotate-90" : "rotate-90"}`} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: EASE }}
+            className={`absolute top-full z-30 mt-1.5 w-max min-w-full max-w-[280px] rounded-xl bg-[#131416] p-1 shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_24px_60px_-16px_rgba(0,0,0,0.9)] ${align === "right" ? "right-0 origin-top-right" : "left-0 origin-top-left"}`}
+          >
+            <ul ref={list} id={`${id}-list`} role="listbox" aria-label={label} className="max-h-[264px] overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+              {options.map((o, i) => (
+                <li
+                  key={o.value}
+                  id={`${id}-${i}`}
+                  role="option"
+                  aria-selected={o.value === value}
+                  onPointerMove={() => cur !== i && setCur(i)}
+                  onClick={() => pick(o)}
+                  className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-[7px] text-[13.5px] ${i === cur ? "bg-white/[0.07] text-fg" : "text-muted"}`}
+                >
+                  <span className="min-w-0 flex-1 truncate">{o.label}</span>
+                  <McItem name="confirm" className={`size-[18px] shrink-0 ${o.value === value ? "" : "opacity-0"}`} />
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+export function Pager({ page, pages, onPage }: { page: number; pages: number; onPage: (page: number) => void }) {
+  if (pages <= 1) return null;
+  const near = [1, page - 1, page, page + 1, pages].filter((n) => n >= 1 && n <= pages);
+  const shown = pages <= 7 ? Array.from({ length: pages }, (_, i) => i + 1) : [...new Set(near)];
+  const arrow = "flex size-9 items-center justify-center rounded-full text-muted shadow-[0_0_0_1px_rgba(255,255,255,0.08)] transition-colors hover:bg-white/[0.06] hover:text-fg disabled:pointer-events-none disabled:opacity-30";
+  return (
+    <nav aria-label="Strony" className="flex items-center justify-center gap-3">
+      <button type="button" aria-label="Poprzednia strona" disabled={page <= 1} onClick={() => onPage(page - 1)} className={arrow}>
+        <McItem name="next" className="size-4 rotate-180" />
+      </button>
+      <div className="flex items-center gap-0.5">
+        {shown.map((n, i) => (
+          <span key={n} className="flex items-center gap-0.5">
+            {i > 0 && n - shown[i - 1] > 1 && <span className="w-5 text-center text-[13px] text-dim">…</span>}
+            <button
+              type="button"
+              aria-label={`Strona ${n}`}
+              aria-current={n === page ? "page" : undefined}
+              onClick={() => n !== page && onPage(n)}
+              className={`h-9 min-w-9 rounded-full px-2 text-[13.5px] tabular-nums transition-colors ${n === page ? "bg-white/[0.1] text-fg" : "text-muted hover:text-fg"}`}
+            >
+              {n}
+            </button>
+          </span>
+        ))}
+      </div>
+      <button type="button" aria-label="Następna strona" disabled={page >= pages} onClick={() => onPage(page + 1)} className={arrow}>
+        <McItem name="next" className="size-4" />
+      </button>
+    </nav>
+  );
+}
+
+export function CopyLabel({ copied }: { copied: boolean }) {
+  return (
+    <span className={`flex shrink-0 items-center gap-1.5 text-[12.5px] transition-colors ${copied ? "text-ok" : "text-muted group-hover:text-fg"}`}>
+      <McItem name={copied ? "confirm" : "paper"} className={copied ? "-mx-px size-[18px]" : "size-4"} />
+      {copied ? "Skopiowano" : "Skopiuj"}
+    </span>
   );
 }

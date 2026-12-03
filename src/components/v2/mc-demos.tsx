@@ -2,6 +2,8 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ServerCard } from "../dash/client/server-card";
+import { useDemoServers } from "../panel-preview";
 import { LogoMark } from "../logo";
 import { McHead } from "../mc-head";
 import { McItem, McText, type SpriteName } from "../mc-ui";
@@ -55,7 +57,7 @@ function Stack({ item, x, y, s, count }: { item: SpriteName; x: number; y: numbe
     <div className="absolute" style={{ left: x * s, top: y * s, width: 16 * s, height: 16 * s }}>
       <McItem name={item} head="aftoxd" className="size-full" />
       {count && (
-        <span className="absolute -right-[0.15em] bottom-0 leading-none" style={{ fontSize: 6.5 * s }}>
+        <span className="absolute -right-[0.15em] bottom-0 leading-none" style={{ fontSize: 8 * s }}>
           <McText>{String(count)}</McText>
         </span>
       )}
@@ -71,13 +73,13 @@ function Cursor({ className }: { className?: string }) {
   );
 }
 
-function Tooltip({ lines, size = 15, className, style }: { lines: string[]; size?: number; className?: string; style?: CSSProperties }) {
+function Tooltip({ lines, size = 15, className, style }: { lines: string[]; size?: number | string; className?: string; style?: CSSProperties }) {
   return (
     <div
-      className={`pointer-events-none whitespace-nowrap ${className ?? ""}`}
+      className={`pointer-events-none whitespace-pre ${className ?? ""}`}
       style={{
         fontSize: size,
-        lineHeight: 1.3,
+        lineHeight: 1.25,
         padding: "0.25em 0.45em 0.3em",
         background: "rgba(16,0,16,0.94)",
         boxShadow: "0 0 0 0.125em rgba(16,0,16,0.94), inset 0 0 0 0.125em rgba(80,0,255,0.32)",
@@ -99,8 +101,13 @@ function Crosshair() {
   );
 }
 
-function ChatLine({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={`bg-black/50 px-1.5 py-[3px] text-[12px] leading-[16px] sm:text-[14px] sm:leading-[18px] lg:text-[16px] lg:leading-[20px] ${className ?? ""}`}>{children}</div>;
+function ChatLine({ text, className }: { text: string; className?: string }) {
+  return (
+    <div className={`relative whitespace-pre-wrap bg-black/50 px-[0.5em] py-[0.0625em] text-[10px] leading-[1.125] sm:text-[12px] lg:text-[16px] ${className ?? ""}`}>
+      {!text.startsWith("§f<") && <span className="absolute inset-y-0 left-0 w-[0.25em] bg-[#d0d0d0]" />}
+      <McText>{text}</McText>
+    </div>
+  );
 }
 
 const HOTBAR: { item: SpriteName; count?: number }[] = [
@@ -142,7 +149,7 @@ function Hud() {
         <div style={bg("/mc/gui/experience_bar_background.png", 182, 5, 0, 11)} />
         <div style={{ ...bg("/mc/gui/experience_bar_progress.png", 182, 5, 0, 11), clipPath: "inset(0 38% 0 0)" }} />
         <span className="absolute -translate-x-1/2 leading-none" style={{ left: 91 * s, top: 4.5 * s, fontSize: 8 * s }}>
-          <McText>§a27</McText>
+          <span className="font-pixel text-[#80ff20] [text-shadow:0.125em_0_0_#000,-0.125em_0_0_#000,0_0.125em_0_#000,0_-0.125em_0_#000]">27</span>
         </span>
         <div style={bg("/mc/gui/hotbar.png", 182, 22, 0, 18)} />
         <div style={bg("/mc/gui/hotbar_selection.png", 24, 23, -1, 17)} />
@@ -156,11 +163,11 @@ function Hud() {
 
 const ALERT_CHAT: { at: number; text: string }[] = [
   { at: 0, text: "§f<Steve> ktoś widział aftoxd na arenie?" },
-  { at: 700, text: "§8[§fFG§8] §faftoxd §7nie przeszedł §fReach §8(A) §7VL §e3" },
+  { at: 700, text: "§8[§fFG§8] §faftoxd §7nie przeszedł §fReach §8(A) §7VL §e5" },
   { at: 2000, text: "§f<Alex> bije mnie przez pół mapy xd" },
-  { at: 2800, text: "§8[§fFG§8] §faftoxd §7nie przeszedł §fKillAura §8(C) §7VL §67" },
-  { at: 3600, text: "§8[§fFG§8] §faftoxd §7nie przeszedł §fKillAura §8(C) §7VL §c12" },
-  { at: 6900, text: "§8[§fFG§8] §7Teleportowano do §faftoxd" },
+  { at: 2800, text: "§8[§fFG§8] §faftoxd §7nie przeszedł §fKillAura §8(C) §7VL §e8" },
+  { at: 3600, text: "§8[§fFG§8] §faftoxd §7nie przeszedł §fKillAura §8(C) §7VL §614" },
+  { at: 6900, text: "§8[§fFG§8] §7Teleportowano do §faftoxd§7." },
 ];
 
 export function AlertsDemo({ t }: DemoProps) {
@@ -176,9 +183,7 @@ export function AlertsDemo({ t }: DemoProps) {
             const target = i === 4;
             return (
               <motion.div key={l.text} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, ease: EASE }} className="relative">
-                <ChatLine className={target && hover ? "!bg-black/70" : ""}>
-                  <McText>{l.text}</McText>
-                </ChatLine>
+                <ChatLine text={l.text} />
                 {target && (
                   <AnimatePresence>
                     {hover && (
@@ -187,11 +192,14 @@ export function AlertsDemo({ t }: DemoProps) {
                         animate={{ opacity: 1, x: 0, y: 0 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.7, ease: EASE }}
-                        className="absolute left-[62%] top-[55%] z-10"
+                        className="absolute left-[36%] top-[55%] z-10"
                       >
                         <Cursor />
                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6, duration: 0.15 }} className="absolute bottom-full left-4 mb-[-4px]">
-                          <Tooltip lines={["§faftoxd", "§7Check: §fKillAura §8(C)", "§7VL: §c12 §8| §7Ping: §f38 ms", "", "§eKliknij, aby się teleportować"]} size={13} />
+                          <Tooltip
+                            lines={["§faftoxd", "§7Check: §fKillAura (C)", "§7VL: §614  §7Ping: §f38 ms", "§8cel poza polem widzenia, kąt 97°", "", "§eKliknij, aby się teleportować"]}
+                            size="clamp(8px, 2vw, 12px)"
+                          />
                         </motion.div>
                       </motion.div>
                     )}
@@ -209,27 +217,20 @@ export function AlertsDemo({ t }: DemoProps) {
   );
 }
 
-const SUBS = ["ban", "gui", "info", "logs", "reload"];
+const SUBS = ["alerts", "ban", "gui", "reload", "status", "tp"];
 
 const RUNS: { cmd: string; start: number; enter: number; out: string[] }[] = [
   {
-    cmd: "/fg info aftoxd",
+    cmd: "/fg status",
     start: 400,
     enter: 2000,
-    out: [
-      "§8» §fFraudGuard §8| §baftoxd",
-      "§7Ping: §f38 ms §8| §7Klient: §f1.21.1 §8| §7Online: §f2h 14m",
-      "§7Flagi (24h): §c17",
-      "§8 » §fKillAura §8(C) §cx9",
-      "§8 » §fReach §8(A) §6x6",
-      "§8 » §fAutoClicker §8(F) §ex2",
-    ],
+    out: ["§f§lFRAUD§7§lGUARD §8» §7status serwera", "  §a✔ §fLicencja aktywna §8· §f§lPRO", "  §a✔ §f41 §7checków chroni serwer", "  §7⟳ Synchronizacja §f9 s §7temu"],
   },
   {
     cmd: "/fg ban aftoxd KillAura",
     start: 4700,
     enter: 6600,
-    out: ["§8[§fFG§8] §faftoxd §7został zbanowany §8» §cKillAura (C)", "§8[§fFG§8] §7Wpis dodany do historii i wysłany na Discorda"],
+    out: ["§8[§fFG§8] §caftoxd §7został usunięty z serwera za oszukiwanie.", "§8[§fFG§8] §7Zbanowano §faftoxd§7."],
   },
 ];
 
@@ -249,9 +250,7 @@ export function CommandDemo({ t }: DemoProps) {
         <AnimatePresence initial={false}>
           {shown.map((l) => (
             <motion.div key={l.key} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, ease: EASE }}>
-              <ChatLine>
-                <McText>{l.o}</McText>
-              </ChatLine>
+              <ChatLine text={l.o} />
             </motion.div>
           ))}
         </AnimatePresence>
@@ -263,7 +262,7 @@ export function CommandDemo({ t }: DemoProps) {
       <div className="relative mt-3">
         <AnimatePresence>
           {suggestions.length > 0 && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="absolute bottom-full left-[3.05em] mb-1 bg-black/80 px-1.5 py-1 text-[12px] leading-[16px] sm:text-[14px] sm:leading-[18px] lg:text-[15px]">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.1 }} className="absolute bottom-full left-[2.625em] mb-1 bg-black/80 px-1.5 py-1 text-[12px] leading-[1.5] lg:text-[16px]">
               {suggestions.map((x, i) => (
                 <div key={x} className="font-pixel" style={{ color: i === 0 ? "#FFFF55" : "#AAAAAA" }}>
                   {x}
@@ -272,8 +271,8 @@ export function CommandDemo({ t }: DemoProps) {
             </motion.div>
           )}
         </AnimatePresence>
-        <div className="flex h-[26px] items-center bg-black/50 px-1.5 text-[12px] sm:h-[30px] sm:text-[14px] lg:text-[15px]">
-          {typed ? <McText>{typed}</McText> : null}
+        <div className="flex h-[26px] items-center whitespace-pre bg-black/50 px-1.5 text-[12px] sm:h-[30px] lg:text-[16px]">
+          {typed ? <McText>{typed.replace(/^(\/\w* ?)/, "§7$1§b")}</McText> : null}
           {typed && sub !== null && suggestions[0] && sub.length > 0 && (
             <span className="font-pixel text-[#555555]">{suggestions[0].slice(sub.length)}</span>
           )}
@@ -284,60 +283,100 @@ export function CommandDemo({ t }: DemoProps) {
   );
 }
 
-const GUI: { slot: number; item: SpriteName; lines: string[] }[] = [
-  { slot: 4, item: "head", lines: ["§baftoxd", "§7Ping: §f38 ms", "§7Klient: §f1.21.1", "§7Online: §f2h 14m"] },
-  { slot: 10, item: "sword", lines: ["§cWalka", "§7Flagi (24h): §c9", "§8KillAura, Reach"] },
-  { slot: 11, item: "feather", lines: ["§bRuch", "§7Flagi (24h): §a0"] },
-  { slot: 12, item: "grass", lines: ["§aŚwiat", "§7Flagi (24h): §e1", "§8Scaffold"] },
-  { slot: 14, item: "book", lines: ["§fHistoria flag", "§7Ostatnie 30 dni", "", "§eKliknij, aby otworzyć"] },
-  { slot: 15, item: "pearl", lines: ["§dTeleportuj", "", "§eKliknij"] },
-  { slot: 16, item: "barrier", lines: ["§cZbanuj", "§7Powód: §fKillAura (C)", "", "§eShift + klik"] },
+const GUI: { slot: number; item: SpriteName; glint?: boolean; lines: string[] }[] = [
+  {
+    slot: 2,
+    item: "head",
+    lines: [
+      "§f§laftoxd",
+      "§8Gracz online",
+      "",
+      "§7Ping       §a38 ms",
+      "§7Klient     §fVanilla",
+      "§7Wersja     §f1.21.11",
+      "§7Na serwerze §f2 h 14 min",
+      "",
+      "§7Ryzyko §cwysokie",
+      "§c▮▮▮▮▮▮▮§8▮▮▮ §825 VL",
+      "§8• §7KillAura §614",
+      "§8• §7Reach §e8",
+      "§8• §7Criticals §e3",
+    ],
+  },
+  {
+    slot: 0,
+    item: "book",
+    glint: true,
+    lines: [
+      "§e§lHistoria flag",
+      "§84 flag w tej sesji",
+      "",
+      "§8• §fKillAura §8C §6VL 14 §812 s temu",
+      "§8• §fReach §8A §eVL 8 §840 s temu",
+      "§8• §fKillAura §8C §eVL 8 §81 min temu",
+      "§8• §fCriticals §8A §eVL 3 §82 min temu",
+      "",
+      "§e▶ Kliknij, aby otworzyć",
+    ],
+  },
+  { slot: 1, item: "pearl", lines: ["§f§lTeleport", "§8Do gracza aftoxd", "", "§7Przenosi Cię prosto do niego.", "", "§f▶ Kliknij"] },
+  { slot: 3, item: "axe", lines: ["§c§lZbanuj", "§8Komenda z panelu", "", "§7Wykona §f/tempban aftoxd 30d ...", "", "§c▶ Kliknij dwa razy"] },
+  { slot: 3, item: "tnt", glint: true, lines: ["§c§lPotwierdź ban", "§8Masz 5 sekund", "", "§7Wykona §f/tempban aftoxd 30d ...", "", "§c▶ Kliknij jeszcze raz"] },
+  { slot: 4, item: "barrier", lines: ["§7Zamknij", "§8Zamyka menu"] },
 ];
-const ORDER = [1, 4, 6, 0, 2, 5];
+const CONFIRM = 4;
+
+function Glint({ src }: { src: string }) {
+  return (
+    <span
+      className="absolute inset-0 animate-[glint_6s_linear_infinite] bg-[url(/mc/gui/glint.png)] bg-[length:400%] opacity-60 mix-blend-screen"
+      style={{ ...pixel, maskImage: `url(${src})`, maskSize: "100% 100%", WebkitMaskImage: `url(${src})`, WebkitMaskSize: "100% 100%" }}
+    />
+  );
+}
 
 export function GuiDemo({ t }: DemoProps) {
-  const [ref, s] = useFit(176, 167, 3);
+  const [ref, s] = useFit(176, 133, 3);
   const [manual, setManual] = useState<number | null>(null);
-  const auto = ORDER[Math.min(ORDER.length - 1, Math.floor(Math.max(0, t - 300) / 1200))];
+  const auto = Math.min(CONFIRM, Math.floor(Math.max(0, t - 300) / 1800));
   const cur = manual ?? auto;
   const it = GUI[cur];
-  const pos = (slot: number) => ({ x: 8 + (slot % 9) * 18, y: 18 + Math.floor(slot / 9) * 18 });
-  const p = pos(it.slot);
+  const x = (slot: number) => 44 + slot * 18;
   const label = { fontSize: 8 * s, lineHeight: 1, color: "#404040" } as const;
 
   return (
     <div ref={ref} className="flex h-full items-center justify-center" onPointerLeave={() => setManual(null)}>
-      <div className="relative drop-shadow-[0_40px_60px_rgba(0,0,0,0.8)]" style={{ width: 176 * s, height: 167 * s }}>
-        <div className="absolute inset-x-0 top-0" style={{ ...pixel, height: 71 * s, backgroundImage: "url(/mc/gui/generic_54.png)", backgroundSize: `${256 * s}px` }} />
-        <div className="absolute inset-x-0" style={{ ...pixel, top: 71 * s, height: 96 * s, backgroundImage: "url(/mc/gui/generic_54.png)", backgroundSize: `${256 * s}px`, backgroundPosition: `0 ${-126 * s}px` }} />
+      <div className="relative drop-shadow-[0_40px_60px_rgba(0,0,0,0.8)]" style={{ width: 176 * s, height: 133 * s }}>
+        <div className="absolute inset-0" style={{ ...pixel, backgroundImage: "url(/mc/gui/hopper.png)", backgroundSize: `${256 * s}px` }} />
         <span className="absolute font-pixel" style={{ ...label, left: 8 * s, top: 6 * s }}>
           FraudGuard » aftoxd
         </span>
-        <span className="absolute font-pixel" style={{ ...label, left: 8 * s, top: 74 * s }}>
+        <span className="absolute font-pixel" style={{ ...label, left: 8 * s, top: 39 * s }}>
           Ekwipunek
         </span>
 
         {GUI.map((g, i) => {
-          const q = pos(g.slot);
+          if (g.slot === GUI[CONFIRM].slot && (i === CONFIRM) !== (cur === CONFIRM)) return null;
           return (
-            <div key={g.slot} onPointerEnter={() => setManual(i)} className="absolute" style={{ left: q.x * s, top: q.y * s, width: 16 * s, height: 16 * s }}>
+            <div key={g.item} onPointerEnter={() => setManual(i)} onClick={() => g.item === "axe" && setManual(CONFIRM)} className="absolute" style={{ left: x(g.slot) * s, top: 20 * s, width: 16 * s, height: 16 * s }}>
               <McItem name={g.item} head="aftoxd" className="size-full" />
+              {g.glint && <Glint src={`/mc/item/${g.item}.png`} />}
               {i === cur && <span className="absolute inset-0 bg-white/50" />}
             </div>
           );
         })}
         {HOTBAR.map((h, i) => (
-          <Stack key={i} item={h.item} count={h.count} x={8 + i * 18} y={143} s={s} />
+          <Stack key={i} item={h.item} count={h.count} x={8 + i * 18} y={109} s={s} />
         ))}
 
         <motion.div
           className="pointer-events-none absolute z-10"
-          animate={{ left: (p.x + 11) * s, top: (p.y + 9) * s }}
+          animate={{ left: (x(it.slot) + 11) * s, top: 29 * s }}
           transition={{ type: "spring", stiffness: 260, damping: 28 }}
         >
           <Cursor />
-          <div className={`absolute top-0 -translate-y-1/2 ${p.x > 110 ? "right-6" : "left-6"}`}>
-            <Tooltip lines={it.lines} size={Math.round(7 * s)} />
+          <div className={`absolute top-0 ${it.slot > 2 ? "right-4" : "left-6"}`}>
+            <Tooltip lines={it.lines} size={s >= 2 ? 12 : 8} />
           </div>
         </motion.div>
       </div>
@@ -346,10 +385,10 @@ export function GuiDemo({ t }: DemoProps) {
 }
 
 const EVENTS = [
-  { at: 300, time: "21:42", title: "Nowa flaga", color: "#80848e", check: "Reach (A)", vl: 3, action: "Brak" },
-  { at: 1900, time: "21:43", title: "Nowa flaga", color: "#fee75c", check: "KillAura (C)", vl: 12, action: "Brak" },
-  { at: 3500, time: "21:43", title: "Gracz wyrzucony", color: "#f0b232", check: "KillAura (C)", vl: 15, action: "Kick" },
-  { at: 5100, time: "21:44", title: "Gracz zbanowany", color: "#ed4245", check: "KillAura (C)", vl: 20, action: "Ban permanentny" },
+  { at: 300, time: "21:42", title: "Nowa flaga", color: "#fee75c", check: "Reach (A)", vl: 5 },
+  { at: 1900, time: "21:43", title: "Nowa flaga", color: "#fee75c", check: "KillAura (C)", vl: 8 },
+  { at: 3500, time: "21:43", title: "Gracz wyrzucony", color: "#f0b232", check: "Reach (A)", vl: 10 },
+  { at: 5100, time: "21:44", title: "Gracz zbanowany", color: "#ed4245", check: "KillAura (C)", vl: 15 },
 ];
 
 export function DiscordDemo({ t }: DemoProps) {
@@ -391,7 +430,8 @@ export function DiscordDemo({ t }: DemoProps) {
                           ["Gracz", "aftoxd"],
                           ["Check", e.check],
                           ["VL", String(e.vl)],
-                          ["Akcja", e.action],
+                          ["Serwer", "Survival"],
+                          ["Ping", "38 ms"],
                         ].map(([k, v]) => (
                           <div key={k} className="min-w-0">
                             <div className="font-semibold text-[#f2f3f5]">{k}</div>
@@ -412,89 +452,11 @@ export function DiscordDemo({ t }: DemoProps) {
   );
 }
 
-const CFG = [
-  { name: "KillAura", cat: "Walka" },
-  { name: "Reach", cat: "Walka" },
-  { name: "Fly", cat: "Ruch" },
-  { name: "Speed", cat: "Ruch" },
-  { name: "Scaffold", cat: "Świat" },
-  { name: "Timer", cat: "Pakiety" },
-];
-const EDITS: { row: number; kind: "sens" | "toggle"; to: number | boolean }[] = [
-  { row: 0, kind: "sens", to: 3 },
-  { row: 4, kind: "toggle", to: true },
-  { row: 4, kind: "sens", to: 2 },
-  { row: 2, kind: "sens", to: 1 },
-];
-
-export function ConfigDemo({ t }: DemoProps) {
-  const step = Math.min(EDITS.length, Math.floor(Math.max(0, t - 300) / 1500) + (t > 300 ? 1 : 0));
-  const on = [true, true, true, true, false, true];
-  const sens = [2, 2, 2, 2, 1, 2];
-  EDITS.slice(0, step).forEach((e) => {
-    if (e.kind === "toggle") on[e.row] = e.to as boolean;
-    else sens[e.row] = e.to as number;
-  });
-  const last = step > 0 ? EDITS[step - 1] : null;
-
+export function ServerDemo() {
   return (
     <FitBox>
-      <div className="relative w-full rounded-2xl bg-[#0e0f12] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.09),0_40px_80px_-30px_rgba(0,0,0,0.9)] sm:p-5">
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <div className="text-[15px] font-medium">Checki</div>
-            <div className="text-[12px] text-dim">Survival · SkyBlock · BoxPvP</div>
-          </div>
-          <span className="flex items-center gap-2 rounded-full px-2.5 py-1 text-[11.5px] text-muted shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
-            <span className="size-1.5 animate-pulse-dot rounded-full bg-ok text-ok/50" />3 serwery
-          </span>
-        </div>
-        <div className="mt-4 divide-y divide-line/70 overflow-hidden rounded-xl shadow-[0_0_0_1px_rgba(255,255,255,0.07)]">
-          {CFG.map((c, i) => (
-            <div key={c.name} className={`relative flex items-center gap-4 px-3 py-2 transition-colors duration-500 sm:px-4 sm:py-2.5 ${last?.row === i ? "bg-white/[0.05]" : ""}`}>
-              <div className="w-20 shrink-0 sm:w-28">
-                <div className="text-[13px]">{c.name}</div>
-                <div className="text-[11px] text-dim">{c.cat}</div>
-              </div>
-              <div className="flex flex-1 items-center gap-1.5">
-                {[1, 2, 3].map((lvl) => (
-                  <motion.span
-                    key={lvl}
-                    className="h-1 flex-1 rounded-full"
-                    animate={{ backgroundColor: on[i] && sens[i] >= lvl ? "rgba(247,248,248,0.85)" : "rgba(255,255,255,0.08)" }}
-                    transition={{ duration: 0.4 }}
-                  />
-                ))}
-              </div>
-              <span className={`relative h-[18px] w-8 shrink-0 rounded-full transition-colors duration-300 ${on[i] ? "bg-fg" : "bg-white/[0.12]"}`}>
-                <motion.span
-                  className={`absolute top-0.5 size-[14px] rounded-full ${on[i] ? "bg-bg" : "bg-white/70"}`}
-                  animate={{ left: on[i] ? 16 : 2 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 32 }}
-                />
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="mt-4 h-9">
-          <AnimatePresence mode="wait">
-            {last && (
-              <motion.div
-                key={step}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.3, ease: EASE }}
-                className="flex h-9 items-center gap-2 rounded-lg bg-white/[0.04] px-3 text-[12.5px] text-muted"
-              >
-                <span className="size-1.5 rounded-full bg-ok" />
-                <span className="truncate">
-                  <span className="text-fg">{CFG[last.row].name}</span> zapisany, wysłano na 3 serwery bez restartu
-                </span>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
+      <div inert>
+        <ServerCard s={useDemoServers()[0]} />
       </div>
     </FitBox>
   );

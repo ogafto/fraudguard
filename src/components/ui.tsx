@@ -3,6 +3,7 @@
 import { motion, useInView, useScroll, useTransform, type HTMLMotionProps } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useRef, type ComponentProps, type PointerEvent, type ReactNode } from "react";
+import { McItem, type SpriteName } from "./mc-ui";
 
 export const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -139,13 +140,10 @@ export function Badge({ children, className }: { children: ReactNode; className?
   );
 }
 
-export function Eyebrow({ children }: { children: ReactNode }) {
+export function Eyebrow({ icon, children }: { icon: SpriteName; children: ReactNode }) {
   return (
     <Badge>
-      <svg viewBox="0 0 16 16" className="size-3.5 text-muted" fill="none" aria-hidden>
-        <path d="M8 1.8 13.5 5v6L8 14.2 2.5 11V5L8 1.8Z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-        <path d="M2.5 5 8 8.2 13.5 5M8 8.2v6" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
-      </svg>
+      <McItem name={icon} className="size-4" />
       {children}
     </Badge>
   );
@@ -163,11 +161,13 @@ function muteAfterBreak(title: Segment[]): Segment[] {
 }
 
 export function SectionHeading({
+  icon,
   eyebrow,
   title,
   children,
   center = false,
 }: {
+  icon: SpriteName;
   eyebrow: string;
   title: Segment[];
   children?: ReactNode;
@@ -176,7 +176,7 @@ export function SectionHeading({
   return (
     <div className={`flex flex-col ${center ? "items-center text-center" : "items-start"}`}>
       <FadeIn>
-        <Eyebrow>{eyebrow}</Eyebrow>
+        <Eyebrow icon={icon}>{eyebrow}</Eyebrow>
       </FadeIn>
       <SplitReveal
         segments={muteAfterBreak(title)}

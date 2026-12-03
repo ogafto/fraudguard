@@ -20,7 +20,7 @@ export function ContentOverview({ docs }: { docs: Doc[] }) {
             <motion.div key={d.key} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE, delay: i * 0.05 }}>
               <Link
                 href={`/admin/tresci/${d.key}`}
-                className="card group flex h-full flex-col p-5 transition-shadow duration-500 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_0_0_1px_rgba(255,255,255,0.16),0_20px_40px_-20px_rgba(0,0,0,0.9)]"
+                className="card group flex h-full flex-col p-5 transition-shadow duration-500 hover:shadow-[0_0_0_1px_rgba(255,255,255,0.16),0_20px_40px_-20px_rgba(0,0,0,0.9)]"
               >
                 <div className="flex items-center justify-between gap-3">
                   <h2 className="text-[16px] font-medium">{meta.label}</h2>

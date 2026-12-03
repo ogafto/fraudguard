@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { coerceSettings, defaultSettings } from "./anticheat";
-import { listAccountLicenses, saveAnticheatSettings } from "./server/account";
+import { listAccountLicenses, removeServer, renameServer, saveServerSettings } from "./server/account";
 import { hashPassword, verifyPassword } from "./server/crypto";
 import { db } from "./server/db";
 import { createSession, destroySession, getCurrentUser } from "./server/session";
@@ -28,20 +28,28 @@ async function requireActiveLicense(userId: string) {
   return licenses.some((l) => l.active);
 }
 
-export async function saveAnticheatAction(data: unknown): Promise<AccountResult> {
+const LOCKED = "Ustawienia odblokują się po przypisaniu pakietu do konta.";
+const NO_SERVER = "Nie ma już takiego serwera. Odśwież stronę.";
+
+export async function saveAnticheatAction(serverId: string, data: unknown): Promise<AccountResult> {
   const user = await requireUser();
-  if (!(await requireActiveLicense(user.id))) return { ok: false, message: "Ustawienia odblokują się po przypisaniu pakietu do konta." };
-  await saveAnticheatSettings(user.id, coerceSettings(data));
+  if (!(await requireActiveLicense(user.id))) return { ok: false, message: LOCKED };
+  if (!(await saveServerSettings(user.id, String(serverId), coerceSettings(data)))) return { ok: false, message: NO_SERVER };
   refresh();
-  return { ok: true, message: "Zapisano. Serwery pobiorą nowe ustawienia przy następnej synchronizacji." };
+  return { ok: true, message: "Zapisano. Serwer pobierze ustawienia w kilka sekund." };
 }
 
-export async function resetAnticheatAction(): Promise<AccountResult> {
+export async function resetAnticheatAction(serverId: string): Promise<AccountResult> {
+  return saveAnticheatAction(serverId, defaultSettings());
+}
+
+export async function renameServerAction(id: string, name: string): Promise<AccountResult> {
   const user = await requireUser();
-  if (!(await requireActiveLicense(user.id))) return { ok: false, message: "Ustawienia odblokują się po przypisaniu pakietu do konta." };
-  await saveAnticheatSettings(user.id, defaultSettings());
+  const next = String(name ?? "").replace(/[\p{C}\s]+/gu, " ").trim().slice(0, 32).trim();
+  if (!next) return { ok: false, message: "Wpisz nazwę serwera." };
+  const renamed = await renameServer(user.id, String(id), next);
   refresh();
-  return { ok: true, message: "Przywrócono ustawienia domyślne." };
+  return renamed ? { ok: true, message: "Nazwa zmieniona." } : { ok: false, message: NO_SERVER };
 }
 
 export async function updateNickAction(nick: string): Promise<AccountResult> {
@@ -69,4 +77,11 @@ export async function logoutEverywhereAction() {
   await db(`delete from sessions where user_id = $1`, [user.id]);
   await destroySession();
   redirect("/logowanie");
+}
+
+export async function removeServerAction(id: string): Promise<AccountResult> {
+  const user = await requireUser();
+  await removeServer(user.id, String(id));
+  refresh();
+  return { ok: true, message: "Serwer usunięty z listy. Jeśli plugin nadal działa, pojawi się ponownie przy następnym połączeniu." };
 }

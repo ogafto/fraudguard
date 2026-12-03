@@ -46,7 +46,7 @@ export const TERMS: LegalDoc = {
       title: "Licencje i płatności",
       body: [
         "Licencja miesięczna odnawia się automatycznie co miesiąc, dopóki jej nie anulujesz. Anulowanie działa do końca opłaconego okresu.",
-        "Licencja dożywotnia jest opłacana jednorazowo i obejmuje aktualizacje Pluginu przez cały okres jego rozwijania.",
+        "Licencja lifetime jest opłacana jednorazowo i obejmuje aktualizacje Pluginu przez cały okres jego rozwijania.",
         "Liczba serwerów, na których możesz używać Pluginu, zależy od planu. Klucz licencyjny jest przypisany do Twojego konta i nie może być udostępniany innym osobom.",
         "Ceny podane w Serwisie są cenami brutto w złotych polskich.",
       ],

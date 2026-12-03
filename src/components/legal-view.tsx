@@ -127,7 +127,7 @@ export function LegalView({ initial }: { initial: LegalDoc["key"] }) {
 
         <header className="relative mx-auto flex max-w-[1200px] flex-col items-center pb-14 pt-36 text-center sm:pt-44">
           <FadeIn>
-            <Eyebrow>Dokumenty</Eyebrow>
+            <Eyebrow icon="paper">Dokumenty</Eyebrow>
           </FadeIn>
           <div className="mt-6 grid">
             <AnimatePresence mode="popLayout" initial={false}>

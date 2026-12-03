@@ -14,7 +14,7 @@ export function Faq() {
     <section id="faq" className="relative px-4 py-28 sm:px-6 md:py-36">
       <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="lg:sticky lg:top-32 lg:self-start">
-          <SectionHeading eyebrow={copy.eyebrow} title={[copy.title1, "\n", copy.title2]}>
+          <SectionHeading icon="book" eyebrow={copy.eyebrow} title={[copy.title1, "\n", copy.title2]}>
             {copy.intro}
           </SectionHeading>
         </div>

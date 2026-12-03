@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { IconDiscord } from "../icons";
 import { Odometer } from "../odometer";
 import { useContent } from "../content-context";
 import { useSite } from "../site-context";
@@ -24,7 +23,7 @@ export function PricingV2() {
     <section id="pricing" className="relative px-4 py-32 sm:px-6 md:py-44">
       <div className="mx-auto max-w-[1200px]">
         <div className="grid items-end gap-8 md:grid-cols-[1fr_auto]">
-          <SectionHeading eyebrow={copy.eyebrow} title={[copy.title1, "\n", copy.title2]} />
+          <SectionHeading icon="emerald" eyebrow={copy.eyebrow} title={[copy.title1, "\n", copy.title2]} />
           <FadeIn delay={0.15}>
             <div className="flex w-max rounded-full bg-white/[0.03] p-1 shadow-[0_0_0_1px_rgba(255,255,255,0.08)]">
               {(["monthly", "lifetime"] as const).map((b) => (
@@ -112,18 +111,6 @@ export function PricingV2() {
             ))}
           </div>
         </Reveal>
-
-        <FadeIn delay={0.2} className="mt-6 flex justify-center">
-          <a
-            href={discordUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-2.5 text-center text-[14px] text-muted transition-colors hover:text-fg"
-          >
-            <IconDiscord className="size-4 shrink-0 transition-transform duration-500 ease-out-expo group-hover:-rotate-12 group-hover:scale-110" />
-            {copy.footnote}
-          </a>
-        </FadeIn>
       </div>
     </section>
   );

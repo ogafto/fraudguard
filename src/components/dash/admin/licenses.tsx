@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { createLicenseAction, extendLicenseAction, setLicenseStatusAction } from "@/lib/admin-actions";
 import type { Plan } from "@/lib/content";
 import type { AdminLicense } from "@/lib/server/admin-data";
-import { IconPlus, IconSearch } from "../../icons";
+import { McItem } from "../../mc-ui";
 import { Block, Input, PageHeader, Pill, Table, Td } from "../ui";
 import { BILLING_LABEL, Btn, date, Modal, NoticeBar, RowAction, type Notice } from "./kit";
 import { BillingPicker, FieldLabel, PlanPicker, SuccessKey, UserPicker, type PickUser } from "./pickers";
@@ -44,7 +44,7 @@ export function AdminLicenses({ licenses, plans, users }: { licenses: AdminLicen
             }}
             className="inline-flex h-8 items-center gap-1.5 rounded-full bg-fg px-3.5 text-[13px] font-medium text-bg transition-colors hover:bg-[#e4e5e7]"
           >
-            <IconPlus className="size-3.5" />
+            <McItem name="key" className="size-4" />
             Wygeneruj licencję
           </button>
         }
@@ -53,7 +53,7 @@ export function AdminLicenses({ licenses, plans, users }: { licenses: AdminLicen
       <Block pad={false}>
         <div className="border-b border-line p-4">
           <div className="relative w-full sm:w-72">
-            <IconSearch className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-dim" />
+            <McItem name="search" className="pointer-events-none absolute left-3 top-1/2 size-3 -translate-y-1/2" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Szukaj po kluczu lub kliencie…" className="w-full pl-8" />
           </div>
         </div>

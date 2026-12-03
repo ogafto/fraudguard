@@ -47,3 +47,10 @@ next-env.d.ts
 AGENTS.md
 CLAUDE.md
 .claude/
+
+plugin/build/
+plugin/.gradle/
+
+/plugin/
+/plugin-code/
+/wydania/

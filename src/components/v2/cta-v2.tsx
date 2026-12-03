@@ -1,7 +1,6 @@
 "use client";
 
-import { motion, useMotionTemplate, useMotionValue, useSpring } from "motion/react";
-import type { PointerEvent } from "react";
+import { motion } from "motion/react";
 import { useContent } from "../content-context";
 import { IconDiscord } from "../icons";
 import { LogoMark } from "../logo";
@@ -11,16 +10,6 @@ import { Button, EASE } from "../ui";
 export function CtaV2() {
   const { cta } = useContent("home");
   const { discordUrl } = useSite();
-  const mx = useMotionValue(80);
-  const my = useMotionValue(0);
-  const sx = useSpring(mx, { stiffness: 90, damping: 20 });
-  const sy = useSpring(my, { stiffness: 90, damping: 20 });
-  const light = useMotionTemplate`radial-gradient(420px circle at ${sx}% ${sy}%, rgba(255,255,255,0.08), transparent 60%)`;
-  const onMove = (e: PointerEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    mx.set(((e.clientX - r.left) / r.width) * 100);
-    my.set(((e.clientY - r.top) / r.height) * 100);
-  };
 
   return (
     <section id="contact" className="px-4 py-24 sm:px-6 md:py-32">
@@ -29,14 +18,8 @@ export function CtaV2() {
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
         viewport={{ once: true, margin: "-10% 0px" }}
         transition={{ duration: 0.9, ease: EASE }}
-        onPointerMove={onMove}
-        className="relative mx-auto max-w-[1200px] overflow-hidden rounded-[24px] bg-white/[0.02] shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_0_0_1px_rgba(255,255,255,0.08)]"
+        className="badge-ring badge-ring-slow relative mx-auto max-w-[1200px] overflow-hidden rounded-[24px] bg-white/[0.02]"
       >
-        <motion.div className="pointer-events-none absolute inset-0" style={{ background: light }} />
-        <div className="pointer-events-none absolute inset-x-10 top-0 h-px overflow-hidden">
-          <div className="h-px w-1/3 animate-beam bg-gradient-to-r from-transparent via-white to-transparent" />
-        </div>
-
         <div className="relative flex flex-col gap-8 p-8 sm:p-10 md:flex-row md:items-center md:justify-between md:p-12">
           <div className="flex items-start gap-5">
             <motion.span

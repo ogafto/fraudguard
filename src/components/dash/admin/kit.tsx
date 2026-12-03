@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
+import { McItem } from "../../mc-ui";
 import { EASE } from "../../ui";
 
 export const zl = (grosze: number) =>
@@ -12,7 +13,7 @@ export const date = (ms: number | null | undefined, withTime = false) =>
     ? "bez limitu"
     : new Date(ms).toLocaleString("pl-PL", { day: "numeric", month: "short", year: "numeric", ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}) });
 
-export const BILLING_LABEL = { monthly: "miesięcznie", lifetime: "dożywotnio" } as const;
+export const BILLING_LABEL = { monthly: "miesięcznie", lifetime: "lifetime" } as const;
 
 export type Notice = { ok: boolean; message: string } | null;
 
@@ -29,18 +30,7 @@ export function NoticeBar({ notice, className = "mt-4" }: { notice: Notice; clas
           className="overflow-hidden"
         >
           <div className={`${className} flex items-center gap-2 rounded-xl px-3.5 py-3 text-[13.5px] ${notice.ok ? "bg-ok/[0.07] text-ok" : "bg-danger/[0.08] text-danger"}`}>
-            <svg viewBox="0 0 16 16" className="size-4 shrink-0" fill="none" aria-hidden>
-              <motion.path
-                d={notice.ok ? "m4 8.5 2.5 2.5L12 5.5" : "M5 5l6 6M11 5l-6 6"}
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1 }}
-                transition={{ duration: 0.4 }}
-              />
-            </svg>
+            <McItem name={notice.ok ? "confirm" : "cancel"} className="size-[18px] shrink-0" />
             {notice.message}
           </div>
         </motion.div>
@@ -107,18 +97,6 @@ export function Label({ label, hint, children }: { label: string; hint?: string;
 const CONTROL =
   "w-full rounded-lg bg-white/[0.03] px-3 text-[13.5px] text-fg outline-none shadow-[0_0_0_1px_rgba(255,255,255,0.08)] transition-shadow placeholder:text-dim focus:shadow-[0_0_0_1px_rgba(255,255,255,0.35)]";
 
-export function Select({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
-  return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} className={`h-9 ${CONTROL}`}>
-      {options.map((o) => (
-        <option key={o.value} value={o.value} className="bg-panel">
-          {o.label}
-        </option>
-      ))}
-    </select>
-  );
-}
-
 export function TextArea({ value, onChange, rows = 3, placeholder }: { value: string; onChange: (v: string) => void; rows?: number; placeholder?: string }) {
   return <textarea value={value} onChange={(e) => onChange(e.target.value)} rows={rows} placeholder={placeholder} className={`resize-y py-2 leading-relaxed ${CONTROL}`} />;
 }
@@ -142,10 +120,8 @@ export function Modal({ open, onClose, title, desc, children }: { open: boolean;
             exit={{ opacity: 0, y: 12, scale: 0.98, filter: "blur(6px)" }}
             transition={{ duration: 0.4, ease: EASE }}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[92svh] w-full max-w-[560px] overflow-y-auto rounded-3xl bg-[#0e0f11] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(255,255,255,0.1),0_40px_120px_-30px_rgba(0,0,0,0.95)] sm:p-7"
+            className="relative max-h-[92svh] w-full max-w-[560px] overflow-y-auto rounded-3xl bg-[#0e0f11] p-6 shadow-[0_0_0_1px_rgba(255,255,255,0.1),0_40px_120px_-30px_rgba(0,0,0,0.95)] sm:p-7"
           >
-            <div className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-            <div className="pointer-events-none absolute -top-24 left-1/2 h-48 w-[80%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,255,255,0.07),transparent)]" />
             <div className="relative flex items-start justify-between gap-4">
               <div>
                 <h3 className="text-[20px] font-medium tracking-[-0.02em]">{title}</h3>
@@ -175,7 +151,7 @@ export function KeyBox({ value }: { value: string }) {
     <button
       type="button"
       onClick={() => navigator.clipboard?.writeText(value)}
-      title="Kopiuj"
+      title="Skopiuj"
       className="mt-4 block w-full rounded-lg bg-white/[0.04] px-3 py-2.5 text-left font-mono text-[14px] shadow-[0_0_0_1px_rgba(255,255,255,0.08)] transition-colors hover:bg-white/[0.07]"
     >
       {value}

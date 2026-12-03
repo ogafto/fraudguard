@@ -1,0 +1,118 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="parts.js"></script>
+<style>
+:root{--ok:#4cc38a;--warn:#e8b04b}
+.glow{position:absolute;left:50%;top:-180px;width:1500px;height:900px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,255,255,.10),transparent)}
+.horizon{position:absolute;left:50%;top:350px;width:1300px;height:260px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(220,226,235,.22),transparent);filter:blur(10px)}
+.brand{position:absolute;top:58px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:18px;font-size:34px;font-weight:700;letter-spacing:-.02em}
+h1{position:absolute;top:122px;left:0;right:0;text-align:center;font-size:150px;font-weight:700;letter-spacing:-.055em;line-height:1}
+h1 .num{margin-left:24px;padding-right:.06em}
+.sub{position:absolute;top:286px;left:0;right:0;text-align:center;font-size:86px;font-weight:700;letter-spacing:-.05em;color:#6d727b}
+.persp{position:absolute;left:50%;top:448px;width:1560px;transform:translateX(-50%);perspective:2000px}
+.panel{transform:rotateX(16deg);transform-origin:50% 0;border-radius:30px;background:#08090a;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px rgba(255,255,255,.1),0 -40px 120px -40px rgba(255,255,255,.18);display:grid;grid-template-columns:360px 1fr;height:760px;overflow:hidden;position:relative}
+.panel:before{content:"";position:absolute;left:10%;right:10%;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent);z-index:2}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.side{border-right:1px solid var(--line);background:#0b0c0e;padding:20px;display:flex;flex-direction:column}
+.logo{display:flex;align-items:center;gap:15px;padding:10px 12px}
+.tile{width:44px;height:44px;border-radius:12px;background:#f7f8f8;display:flex;align-items:center;justify-content:center}
+.logo b{font-size:23px;font-weight:700;letter-spacing:-.01em}
+.chip{margin-left:auto;font-size:17px;font-weight:500;color:var(--muted);background:rgba(255,255,255,.06);border-radius:9px;padding:3px 10px}
+.grp{margin-top:34px;padding:0 15px 10px;font-size:18px;font-weight:500;color:var(--dim)}
+.nav{display:flex;align-items:center;gap:15px;padding:13px 15px;border-radius:12px;font-size:22px;color:var(--muted);margin-bottom:2px}
+.nav.on{color:var(--fg);background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.nav svg{width:25px;height:25px}
+.main{display:flex;flex-direction:column;min-width:0}
+.top{height:76px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 44px;border-bottom:1px solid var(--line)}
+.crumb{font-size:20px;color:var(--dim)}.crumb b{font-weight:400;color:var(--fg)}.crumb em{font-style:normal;margin:0 12px}
+.tr{display:flex;gap:10px}
+.tp{height:50px;border-radius:999px;box-shadow:0 0 0 1px rgba(255,255,255,.08);display:flex;align-items:center;gap:12px;padding:0 20px;font-size:19px;color:var(--muted)}
+.tp .dot{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.tp svg{width:19px;height:19px}.tp kbd{margin-left:90px;font-family:"Geist Mono",monospace;font-size:14px;color:var(--dim)}
+.content{padding:32px 44px}
+.ph{display:flex;align-items:flex-end;justify-content:space-between}
+.ph h2{font-size:42px;font-weight:500;letter-spacing:-.03em}
+.ph p{margin-top:6px;font-size:23px;color:var(--muted)}
+.ghost{font-size:21px;color:var(--muted);padding:0 8px 6px}
+.seg{display:inline-flex;border-radius:999px;background:rgba(255,255,255,.03);padding:3px;box-shadow:0 0 0 1px rgba(255,255,255,.07)}
+.seg span{border-radius:999px;color:var(--muted);white-space:nowrap}
+.seg span.on{background:var(--fg);color:var(--bg)}
+.tabs{margin:24px 0 20px}
+.tabs span{display:inline-block;height:48px;line-height:48px;padding:0 24px;font-size:21px}
+.card{overflow:hidden;border-radius:22px}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--line)}
+.cats{display:flex;gap:4px}
+.cats span{height:46px;line-height:46px;padding:0 18px;border-radius:999px;font-size:20px;color:var(--muted)}
+.cats span.on{background:rgba(255,255,255,.08);color:var(--fg)}
+.cats i{font-style:normal;color:var(--dim)}
+.bar .rt{display:flex;align-items:center;gap:6px}.bar .rt span{font-size:19px;color:var(--muted);padding:0 12px}
+.search{width:300px;height:50px;border-radius:12px;background:rgba(255,255,255,.03);box-shadow:0 0 0 1px rgba(255,255,255,.08);display:flex;align-items:center;gap:12px;padding:0 16px;font-size:20px;color:var(--dim)}
+.search svg{width:21px;height:21px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;padding:20px 28px;border-top:1px solid var(--line)}
+.r:first-child{border-top:0}
+.r.off{opacity:.55}
+.l{display:flex;align-items:flex-start;gap:20px;min-width:0}
+.tg{position:relative;width:56px;height:32px;border-radius:999px;background:var(--fg);flex:none;margin-top:3px}
+.tg:after{content:"";position:absolute;top:3px;left:27px;width:26px;height:26px;border-radius:50%;background:var(--bg)}
+.off .tg{background:rgba(255,255,255,.12)}.off .tg:after{left:3px;background:rgba(255,255,255,.7)}
+.nm{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:500}
+.ds{margin-top:4px;font-size:19px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:420px}
+.pill{font-size:16px;font-weight:600;border-radius:8px;padding:2px 9px;color:var(--warn);background:rgba(232,176,75,.1)}
+.ctl{display:flex;align-items:center;gap:10px}
+.ctl .seg span{display:inline-block;height:40px;line-height:40px;padding:0 15px;font-size:18px}
+.vl{display:flex;align-items:center;gap:8px;height:46px;border-radius:999px;background:rgba(255,255,255,.03);box-shadow:0 0 0 1px rgba(255,255,255,.07);padding:0 18px;font-size:18px;color:var(--dim)}
+.vl b{font-family:"Geist Mono",monospace;font-weight:400;color:var(--fg)}
+.fade{position:absolute;left:0;right:0;bottom:0;height:290px;background:linear-gradient(to bottom,transparent,#08090a 72%)}
+.foot{position:absolute;bottom:50px;left:0;right:0;display:flex;justify-content:center}
+</style></head><body><div class="stage">
+<div class="grid" style="mask-image:radial-gradient(ellipse 60% 55% at 50% 30%,#000,transparent);-webkit-mask-image:radial-gradient(ellipse 60% 55% at 50% 30%,#000,transparent)"></div>
+<div class="glow"></div><div class="horizon"></div>
+<div class="brand" id="brand"></div>
+<h1>FraudGuard<span class="num silver">2.0</span></h1>
+<div class="sub">Już niedługo.</div>
+<div class="persp"><div class="panel">
+ <div class="side">
+  <div class="logo"><span class="tile" id="tile"></span><b>FraudGuard</b><span class="chip">Panel</span></div>
+  <div class="grp">Anticheat</div>
+  <div class="nav"><svg class="i" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Przegląd</div>
+  <div class="nav on"><svg class="i" viewBox="0 0 16 16"><path d="M3 4h6M12 4h1M3 8h1M7 8h6M3 12h7M13 12h0"/><circle cx="10.5" cy="4" r="1.5"/><circle cx="5.5" cy="8" r="1.5"/><circle cx="11.5" cy="12" r="1.5"/></svg>Ustawienia anticheata</div>
+  <div class="nav"><svg class="i" viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="4.5" rx="1.2"/><rect x="2" y="9" width="12" height="4.5" rx="1.2"/><path d="M4.5 4.75h.01M4.5 11.25h.01"/></svg>Serwery</div>
+  <div class="nav"><svg class="i" viewBox="0 0 16 16"><path d="M4 11V7a4 4 0 1 1 8 0v4l1 1.5H3L4 11Z"/><path d="M6.5 14h3"/></svg>Alerty</div>
+  <div class="grp">Konto</div>
+  <div class="nav"><svg class="i" viewBox="0 0 16 16"><circle cx="5.5" cy="10.5" r="3"/><path d="m7.7 8.3 5.8-5.8M11.5 4.5l1.5 1.5M10 6l1.2 1.2"/></svg>Pakiet i pobieranie</div>
+  <div class="nav"><svg class="i" viewBox="0 0 16 16"><rect x="1.8" y="3.5" width="12.4" height="9" rx="1.5"/><path d="M1.8 6.5h12.4M4.5 10h2"/></svg>Zakupy</div>
+  <div class="nav"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M14.2 8h-1.6M3.4 8H1.8M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1M12.4 12.4l-1.1-1.1M4.7 4.7 3.6 3.6"/></svg>Ustawienia konta</div>
+ </div>
+ <div class="main">
+  <div class="top"><div class="crumb">Panel<em>/</em><b>Ustawienia anticheata</b></div><div class="tr"><div class="tp"><span class="dot"></span>Pakiet Pro aktywny</div><div class="tp"><svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m13.5 13.5-3.2-3.2"/></svg>Szukaj…<kbd>⌘K</kbd></div></div></div>
+  <div class="content">
+  <div class="ph"><div><h2>Ustawienia anticheata</h2><p>18 z 24 checków włączonych. Zmiany obowiązują na wszystkich Twoich serwerach.</p></div><span class="ghost">Przywróć domyślne</span></div>
+  <div class="tabs seg"><span class="on">Checki</span><span>Alerty</span><span>Kary</span></div>
+  <div class="card">
+   <div class="bar">
+    <div class="cats"><span class="on">Walka <i>4/6</i></span><span>Ruch <i>5/6</i></span><span>Świat <i>5/6</i></span><span>Pakiety <i>4/6</i></span></div>
+    <div class="rt"><div class="search"><svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m13.5 13.5-3.2-3.2"/></svg>Szukaj checka…</div><span>Włącz wszystkie</span><span>Wyłącz</span></div>
+   </div>
+   <div id="rows"></div>
+  </div>
+  </div>
+ </div>
+</div></div>
+<div class="fade"></div>
+<div class="foot" id="foot"></div>
+</div>
+<script>
+const SENS = ["Niska", "Średnia", "Wysoka"];
+const ACT = ["Tylko alert", "Kick", "Ban"];
+const ROWS = [
+  ["KillAura", "Automatyczne atakowanie, nienaturalne rotacje i trafianie wielu celów naraz.", 1, 1, 1, 20, 0],
+  ["Reach", "Uderzenia z odległości większej niż pozwala gra, z kompensacją pingu.", 1, 1, 1, 20, 0],
+  ["AimAssist", "Zbyt płynne i precyzyjne celowanie, wspomaganie celownika.", 0, 1, 0, 20, 1],
+  ["AutoClicker", "Nieludzkie, zbyt równe odstępy między kliknięciami (CPS).", 1, 1, 1, 20, 0],
+];
+const seg = (opts, on) => `<div class="seg">${opts.map((o, i) => `<span class="${i === on ? "on" : ""}">${o}</span>`).join("")}</div>`;
+document.getElementById("rows").innerHTML = ROWS.map(([n, d, en, s, a, vl, beta]) =>
+  `<div class="r ${en ? "" : "off"}"><div class="l"><span class="tg"></span><div style="min-width:0"><div class="nm">${n}${beta ? '<span class="pill">beta</span>' : ""}</div><div class="ds">${d}</div></div></div><div class="ctl">${seg(SENS, s)}${seg(ACT, a)}<div class="vl">VL <b>${vl}</b></div></div></div>`
+).join("");
+document.getElementById("brand").innerHTML = logo(48) + "<span>FraudGuard</span>";
+document.getElementById("tile").innerHTML = `<svg width="26" height="26" viewBox="0 0 240 240"><path fill="#08090a" fill-rule="evenodd" d="${LOGO}"/></svg>`;
+document.getElementById("foot").innerHTML = discordLine();
+</script></body></html>

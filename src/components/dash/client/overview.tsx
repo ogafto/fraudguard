@@ -2,155 +2,192 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
-import type { AccountLicense, Release } from "@/lib/server/account";
-import { IconDownload, IconServer, IconSliders } from "../../icons";
-import { McHead } from "../../mc-head";
+import type { ReactNode } from "react";
+import type { AccountLicense, AccountServer, Release } from "@/lib/server/account";
+import { McItem } from "../../mc-ui";
+import { useSite } from "../../site-context";
 import { EASE } from "../../ui";
-import { PageHeader, Pill } from "../ui";
-import { CopyKey, daysLeft, formatDate, Locked } from "./common";
+import { Block, PageHeader, Pill } from "../ui";
+import { CopyBlock, CopyKey, daysLeft, EmptyState, formatDate, Locked, plural, useAutoRefresh } from "./common";
+import { ServerCard } from "./server-card";
 
-function Shortcut({ href, Icon, title, value, delay }: { href: string; Icon: typeof IconSliders; title: string; value: string; delay: number }) {
+function Fact({ label, value, note, children }: { label: string; value: ReactNode; note: ReactNode; children?: ReactNode }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE, delay }}>
-      <Link
-        href={href}
-        className="card group flex items-center gap-4 p-5 transition-shadow duration-500 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_0_0_1px_rgba(255,255,255,0.16)]"
-      >
-        <span className="flex size-10 items-center justify-center rounded-xl bg-white/[0.05] shadow-[0_0_0_1px_rgba(255,255,255,0.08)] transition-transform duration-500 ease-out-expo group-hover:-rotate-6 group-hover:scale-110">
-          <Icon className="size-[18px]" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[13px] text-muted">{title}</span>
-          <span className="block text-[15px] font-medium leading-snug">{value}</span>
-        </span>
-        <span className="text-dim transition-transform duration-500 ease-out-expo group-hover:translate-x-1">→</span>
-      </Link>
-    </motion.div>
+    <div className="flex flex-col p-5 sm:p-6">
+      <div className="text-[13px] text-muted">{label}</div>
+      <div className="mt-2 flex items-center gap-2.5 text-[26px] font-medium leading-none tracking-[-0.03em] tabular-nums">{value}</div>
+      {children}
+      <div className="mt-3 text-[13px] text-dim">{note}</div>
+    </div>
+  );
+}
+
+function Slots({ total, filled }: { total: number; filled: number }) {
+  return (
+    <div className="mt-4 flex gap-1" aria-hidden>
+      {Array.from({ length: total }, (_, i) => (
+        <span key={i} className={`h-1.5 flex-1 rounded-full ${i < filled ? "bg-ok" : "bg-white/[0.08]"}`} />
+      ))}
+    </div>
+  );
+}
+
+function LicenseCard({ license, online }: { license: AccountLicense; online: number }) {
+  const { discordUrl } = useSite();
+  const left = daysLeft(license.expiresAt);
+  const ending = left !== null && left <= 5;
+  const max = license.maxServers;
+  const free = max === null ? null : Math.max(0, max - online);
+  return (
+    <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }} className="card overflow-hidden">
+      <div className="grid divide-y divide-line md:grid-cols-3 md:divide-x md:divide-y-0">
+        <Fact
+          label="Twój pakiet"
+          value={
+            <>
+              {license.planName}
+              <Pill tone={ending ? "warn" : "ok"}>{ending ? "kończy się" : "aktywny"}</Pill>
+            </>
+          }
+          note={
+            license.billing === "lifetime" ? (
+              "Lifetime"
+            ) : (
+              <a href={discordUrl} target="_blank" rel="noopener noreferrer" className="text-muted underline-offset-4 transition-colors hover:text-fg hover:underline">
+                Przedłuż na Discordzie
+              </a>
+            )
+          }
+        />
+        <Fact
+          label="Pozostało"
+          value={left === null ? "Bez limitu" : `${left} ${plural(left, "dzień", "dni", "dni")}`}
+          note={left === null ? "Pakiet nie wygasa" : `Ważny do ${formatDate(license.expiresAt)}`}
+        >
+          {left !== null && (
+            <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-white/[0.08]" aria-hidden>
+              <div className={`h-full rounded-full ${ending ? "bg-warn" : "bg-fg"}`} style={{ width: `${Math.min(100, (left / 30) * 100)}%` }} />
+            </div>
+          )}
+        </Fact>
+        <Fact
+          label="Serwery"
+          value={max === null ? `${online}` : `${online} z ${max}`}
+          note={free === null ? "Możesz podłączyć dowolną liczbę serwerów" : free === 0 ? "Wszystkie miejsca są zajęte" : `Możesz podłączyć jeszcze ${free} ${plural(free, "serwer", "serwery", "serwerów")}`}
+        >
+          {max !== null && <Slots total={max} filled={online} />}
+        </Fact>
+      </div>
+      <div className="border-t border-line p-5 sm:px-6">
+        <div className="mb-2 text-[13px] text-muted">Klucz licencji</div>
+        <CopyKey value={license.key} />
+      </div>
+    </motion.section>
   );
 }
 
 export function ClientOverview({
   nick,
   email,
-  license,
+  licenses,
   release,
-  enabledChecks,
-  totalChecks,
+  servers,
 }: {
   nick: string;
   email: string;
-  license: AccountLicense | null;
+  licenses: AccountLicense[];
   release: Release | null;
-  enabledChecks: number;
-  totalChecks: number;
+  servers: AccountServer[];
 }) {
-  if (!license) {
+  const online = servers.filter((s) => s.online);
+  useAutoRefresh(licenses.length > 0 && online.length === 0 ? 5000 : 10000);
+
+  if (licenses.length === 0) {
     return (
       <>
-        <PageHeader title={`Cześć, ${nick}`} desc="Twoje konto jest gotowe. Brakuje tylko pakietu." />
+        <PageHeader title="Kokpit" desc={`Cześć, ${nick}. Konto jest gotowe, brakuje tylko pakietu.`} />
         <Locked email={email}>Zacznij od wybrania pakietu</Locked>
       </>
     );
   }
 
-  const left = daysLeft(license.expiresAt);
-  const progress = left === null ? 1 : Math.min(1, left / 30);
-  const steps = [
-    { t: "Pobierz plugin", d: release ? `Najnowsza wersja to ${release.version}.` : "Plik pojawi się tutaj, gdy opublikujemy pierwszą wersję." },
-    { t: "Wrzuć plik do folderu plugins", d: "Na każdym serwerze, który ma być chroniony." },
-    { t: "Wpisz klucz w config.yml", d: "W pliku plugins/FraudGuard/config.yml, w polu license." },
-    { t: "Zrestartuj serwer", d: "Serwer pojawi się w zakładce Serwery, a ustawienia z panelu wczytają się same." },
+  const shown = (online.length > 0 ? online : servers).slice(0, 3);
+  const steps: { t: string; d: string; extra?: ReactNode }[] = [
+    {
+      t: "Pobierz plugin",
+      d: release ? "Plik nie zawiera checków. Plugin pobiera je z naszego serwera dopiero po sprawdzeniu Twojej licencji." : "Plik pojawi się tutaj, gdy opublikujemy pierwszą wersję.",
+      extra: release && (
+        <>
+          <a href="/api/download" className="mt-3 inline-flex h-10 items-center gap-2 rounded-full bg-fg px-5 text-[14px] font-medium text-bg transition-colors hover:bg-[#e4e5e7]">
+            <McItem name="minecart" className="size-4" />
+            Pobierz FraudGuard {release.version}
+          </a>
+          {release.notes.trim() && (
+            <details className="mt-3 text-[13px] text-muted">
+              <summary className="cursor-pointer transition-colors hover:text-fg">Co nowego</summary>
+              <p className="mt-2 whitespace-pre-line leading-relaxed text-dim">{release.notes.trim()}</p>
+            </details>
+          )}
+        </>
+      ),
+    },
+    { t: "Wrzuć plik do folderu plugins i uruchom serwer", d: "Powstanie folder plugins/FraudGuard z plikiem config.yml." },
+    { t: "Wklej klucz do config.yml", d: "Podmień linię license:", extra: <CopyBlock className="mt-2" code={`license: "${licenses[0].key}"`} /> },
+    { t: "Wpisz w konsoli fg reload", d: "Serwer w kilka sekund pojawi się w kokpicie jako połączony." },
+    { t: "Ustaw anticheata", d: "Każdy serwer ma własne ustawienia. Kliknij nazwę serwera, żeby ją zmienić, na przykład na BoxPvP." },
   ];
 
   return (
     <>
-      <PageHeader title={`Cześć, ${nick}`} desc={`Pakiet ${license.planName} ${license.billing === "lifetime" ? "dożywotnio" : `do ${formatDate(license.expiresAt)}`}.`} />
+      <PageHeader
+        title="Kokpit"
+        desc={
+          online.length === 0
+            ? `Cześć, ${nick}. Czekamy na połączenie z Twoim serwerem.`
+            : `Cześć, ${nick}. Anticheat działa na ${online.length} ${plural(online.length, "serwerze", "serwerach", "serwerach")}.`
+        }
+      />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: EASE }}
-          className="card relative overflow-hidden p-6 sm:p-7"
-        >
-          <div className="pointer-events-none absolute -right-16 -top-20 h-60 w-60 rounded-full bg-[radial-gradient(closest-side,rgba(255,255,255,0.08),transparent)]" />
-          <div className="pointer-events-none absolute inset-x-10 top-0 h-px overflow-hidden">
-            <div className="h-px w-1/3 animate-beam bg-gradient-to-r from-transparent via-white to-transparent" />
-          </div>
-          <div className="relative flex items-start justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <McHead name={nick} className="size-14 rounded-xl" />
-              <div>
-                <div className="text-[13px] text-muted">Twój pakiet</div>
-                <div className="text-[28px] font-medium leading-tight tracking-[-0.03em]">{license.planName}</div>
-              </div>
+      <div className="grid gap-4">
+        {licenses.map((l) => (
+          <LicenseCard key={l.id} license={l} online={online.filter((s) => s.licenseId === l.id).length} />
+        ))}
+
+        <div className="grid items-start gap-4 lg:grid-cols-2">
+          {servers.length === 0 ? (
+            <Block pad={false} delay={0.06} className="lg:order-last">
+              <EmptyState icon="grass" title="Czekamy na pierwsze połączenie">
+                Zrób kroki z instrukcji. Serwer pojawi się tutaj sam.
+              </EmptyState>
+            </Block>
+          ) : (
+            <div className="grid gap-4">
+              {shown.map((s, i) => (
+                <ServerCard key={s.id} s={s} index={i} />
+              ))}
+              {servers.length > shown.length && (
+                <Link href="/panel/serwery" className="px-1 text-[13.5px] text-muted transition-colors hover:text-fg">
+                  Wszystkie serwery ({servers.length})
+                </Link>
+              )}
             </div>
-            <Pill tone="ok">aktywny</Pill>
-          </div>
+          )}
 
-          <div className="relative mt-7">
-            <div className="flex items-center justify-between text-[13px]">
-              <span className="text-muted">{license.billing === "lifetime" ? "Bez daty wygaśnięcia" : "Pozostało"}</span>
-              <span className="tabular-nums">{left === null ? "dożywotnio" : `${left} ${left === 1 ? "dzień" : "dni"}`}</span>
-            </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[0.06]">
-              <motion.div
-                className={`h-full origin-left rounded-full ${left !== null && left <= 5 ? "bg-warn" : "bg-fg"}`}
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: progress }}
-                transition={{ duration: 1.2, ease: EASE, delay: 0.2 }}
-              />
-            </div>
-          </div>
-
-          <div className="relative mt-7 text-[13px] text-muted">Klucz licencji</div>
-          <CopyKey value={license.key} className="relative mt-2" />
-        </motion.section>
-
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: EASE, delay: 0.08 }}
-          className="card p-6 sm:p-7"
-        >
-          <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-medium">Uruchomienie w 4 krokach</h2>
-            {release && (
-              <a href={release.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-fg px-3.5 py-1.5 text-[12.5px] font-medium text-bg transition-colors hover:bg-[#e4e5e7]">
-                <IconDownload className="size-3.5" />
-                Pobierz
-              </a>
-            )}
-          </div>
-          <ol className="mt-5 space-y-4">
-            {steps.map((s, i) => (
-              <motion.li
-                key={s.t}
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.45, ease: EASE, delay: 0.15 + i * 0.07 }}
-                className="flex gap-3.5"
-              >
-                <span className="flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-[11.5px] shadow-[0_0_0_1px_rgba(255,255,255,0.18)]">{i + 1}</span>
-                <span>
-                  <span className="block text-[14px]">{s.t}</span>
-                  <span className="block text-[13px] leading-relaxed text-dim">{s.d}</span>
-                  {i === 2 && (
-                    <code className="mt-2 block rounded-lg bg-black/30 px-3 py-2 font-mono text-[12.5px] text-muted shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
-                      license: <span className="text-fg">{license.key}</span>
-                    </code>
-                  )}
-                </span>
-              </motion.li>
-            ))}
-          </ol>
-        </motion.section>
-      </div>
-
-      <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Shortcut href="/panel/checki" Icon={IconSliders} title="Ustawienia anticheata" value={`${enabledChecks} z ${totalChecks} checków włączonych`} delay={0.15} />
-        <Shortcut href="/panel/serwery" Icon={IconServer} title="Serwery" value="Czekamy na pierwsze połączenie" delay={0.2} />
-        <Shortcut href="/panel/licencja" Icon={IconDownload} title="Plugin" value={release ? `Wersja ${release.version}` : "Pierwsza wersja wkrótce"} delay={0.25} />
+          <Block title="Jak wgrać plugin na serwer" delay={0.12}>
+            <ol className="space-y-5">
+              {steps.map((s, i) => (
+                <li key={s.t} className="flex gap-3.5">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-[11.5px] shadow-[0_0_0_1px_rgba(255,255,255,0.18)]">{i + 1}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[14px] leading-6">{s.t}</div>
+                    <div className="text-[13px] leading-relaxed text-dim">{s.d}</div>
+                    {s.extra}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Block>
+        </div>
       </div>
     </>
   );

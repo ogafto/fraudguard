@@ -1,0 +1,16 @@
+@import url("https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=block");
+@import url("https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500&family=Geist+Mono:wght@400;500&display=block");
+:root{--bg:#08090a;--fg:#f7f8f8;--muted:#8a8f98;--dim:#5c6068;--line:rgba(255,255,255,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--fg);font-family:Satoshi,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--bg)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(to right,rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.035) 1px,transparent 1px);background-size:80px 80px}
+.mono{font-family:"Geist Mono",monospace}
+.px{font-family:"Pixelify Sans",monospace;image-rendering:pixelated}
+.silver{background:linear-gradient(180deg,#ffffff 0%,#e6e8ec 38%,#9ba1aa 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chrome{background:linear-gradient(135deg,#ffffff 0%,#c9c9cf 42%,#f4f4f6 55%,#7c7c85 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pixel{image-rendering:pixelated}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px rgba(255,255,255,.08);border-radius:18px}
+.discord{display:flex;align-items:center;gap:14px;font-size:30px;color:var(--muted);letter-spacing:-.01em}
+.discord b{color:var(--fg);font-weight:500}
+.mc{text-shadow:.125em .125em 0 rgba(0,0,0,.6)}

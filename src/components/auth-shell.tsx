@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { AUTH_DEMO, login, register, requestPasswordReset, resendCode, resetPassword, verifyEmail, type AuthResult } from "@/lib/auth";
+import { AuthAside } from "./auth-aside";
 import { Field, FormError, OtpInput, PasswordField, SubmitButton } from "./form";
 import { Wordmark } from "./logo";
 import { McHead } from "./mc-head";
 import { McText } from "./mc-ui";
-import { Panel } from "./panel";
 import { EASE } from "./ui";
 
 type Step = "register" | "verify" | "verified" | "login" | "reset" | "resetSent" | "newPassword" | "loggedIn";
@@ -497,35 +497,7 @@ export function AuthShell({ mode }: { mode: "login" | "register" | "newPassword"
         </div>
       </main>
 
-      <aside className="relative hidden overflow-hidden border-l border-line bg-[#0a0b0c] lg:block">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_30%_0%,rgba(255,255,255,0.09),transparent_70%)]" />
-        <div className="absolute inset-0 [background-image:linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(ellipse_70%_60%_at_30%_0%,#000,transparent)]" />
-        <div className="relative px-14 pt-20">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.p
-              key={signup ? "signup" : "login"}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.6, ease: EASE }}
-              className="max-w-[440px] pb-1 text-[30px] font-medium leading-[1.15] tracking-[-0.03em]"
-            >
-              {signup ? "Minuta rejestracji. Spokój na serwerze na długo." : "Wszystkie Twoje serwery w jednym panelu."}
-            </motion.p>
-          </AnimatePresence>
-        </div>
-        <motion.div
-          initial={{ opacity: 0, x: 60, rotate: 2 }}
-          animate={{ opacity: 1, x: 0, rotate: 0 }}
-          transition={{ duration: 1.2, ease: EASE, delay: 0.3 }}
-          className="absolute left-14 top-56 origin-top-left scale-[0.8] rounded-[18px] bg-white/[0.03] p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_0_0_1px_rgba(255,255,255,0.09),0_40px_100px_-30px_rgba(0,0,0,0.9)]"
-        >
-          <div className="pointer-events-none absolute inset-x-8 top-0 h-px overflow-hidden">
-            <div className="h-px w-1/3 animate-beam bg-gradient-to-r from-transparent via-white to-transparent" />
-          </div>
-          <Panel />
-        </motion.div>
-      </aside>
+      <AuthAside signup={signup} />
     </div>
   );
 }

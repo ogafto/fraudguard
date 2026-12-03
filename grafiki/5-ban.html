@@ -1,0 +1,54 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><link rel="stylesheet" href="base.css"><script src="parts.js"></script>
+<style>
+.glow{position:absolute;right:-100px;top:-100px;width:1200px;height:1000px;background:radial-gradient(closest-side,rgba(255,255,255,.08),transparent)}
+.left{position:absolute;left:130px;top:150px;width:900px}
+.brand{display:flex;align-items:center;gap:18px;font-size:32px;font-weight:700;letter-spacing:-.02em}
+h1{margin-top:70px;font-size:124px;line-height:.98;font-weight:700;letter-spacing:-.055em}
+h1 .soft{color:#6d727b}
+.soon{margin-top:46px;display:inline-flex;align-items:center;gap:16px;padding:16px 28px;border-radius:999px;background:#f7f8f8;color:#08090a;font-size:34px;font-weight:700;letter-spacing:-.02em}
+.soon i{width:12px;height:12px;border-radius:50%;background:#08090a;display:block}
+.foot{position:absolute;left:130px;bottom:90px}
+.gui{position:absolute;right:250px;top:200px;width:704px;height:668px;filter:drop-shadow(0 50px 80px rgba(0,0,0,.85))}
+.gui .t{position:absolute;inset:0 0 auto 0;height:284px;background:url(../public/mc/gui/generic_54.png) 0 0/1024px 1024px;image-rendering:pixelated}
+.gui .b{position:absolute;left:0;right:0;top:284px;height:384px;background:url(../public/mc/gui/generic_54.png) 0 -504px/1024px 1024px;image-rendering:pixelated}
+.gui .label{position:absolute;font-family:"Pixelify Sans";font-size:30px;line-height:1;color:#404040}
+.gui .it{position:absolute;width:64px;height:64px;image-rendering:pixelated}
+.hover{position:absolute;background:rgba(255,255,255,.5)}
+.tip{position:absolute;padding:12px 18px 14px;background:rgba(16,0,16,.95);box-shadow:0 0 0 4px rgba(16,0,16,.95),inset 0 0 0 4px rgba(80,0,255,.32);font-size:27px;line-height:36px;white-space:nowrap;font-family:"Pixelify Sans"}
+.embed{position:absolute;right:120px;bottom:120px;width:560px;border-radius:16px;background:#313338;padding:20px 22px;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 40px 80px -20px rgba(0,0,0,.9)}
+.embed .hd{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:600}
+.app{font-size:12px;font-weight:700;background:#5865f2;color:#fff;border-radius:4px;padding:2px 6px}
+.embed .tm{font-size:15px;color:#949ba4;font-weight:400}
+.box{margin:14px 0 0 56px;border-left:5px solid #ed4245;border-radius:6px;background:#2b2d31;padding:14px 16px;display:flex;justify-content:space-between;gap:14px}
+.box h4{font-size:19px}
+.fields{margin-top:10px;display:grid;grid-template-columns:repeat(3,auto);gap:8px 22px;font-size:15px;color:#b5bac1}
+.fields b{display:block;color:#f2f3f5}
+.av{width:40px;height:40px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+</style></head><body><div class="stage">
+<div class="grid" style="opacity:.7;mask-image:radial-gradient(ellipse 50% 60% at 70% 45%,#000,transparent);-webkit-mask-image:radial-gradient(ellipse 50% 60% at 70% 45%,#000,transparent)"></div>
+<div class="glow"></div>
+<div class="left">
+ <div class="brand" id="brand"></div>
+ <h1>Cheaterzy<br>nie mają<br><span class="soft">żadnych szans.</span></h1>
+ <div class="soon"><i></i>FraudGuard 1.0 · Release soon.</div>
+</div>
+<div class="foot" id="foot"></div>
+<div class="gui" id="gui"></div>
+<div class="embed" id="embed"></div>
+</div>
+<script>
+document.getElementById("brand").innerHTML = logo(46) + "<span>FraudGuard</span>";
+document.getElementById("foot").innerHTML = discordLine();
+const s = 4, pos = (slot) => ({x: 8 + (slot % 9) * 18, y: 18 + Math.floor(slot / 9) * 18});
+const items = [[4,"head"],[10,"item/diamond_sword.png"],[11,"item/feather.png"],[12,"item/grass_block.png"],[14,"item/writable_book.png"],[15,"item/ender_pearl.png"],[16,"item/barrier.png"]];
+let g = `<div class="t"></div><div class="b"></div><div class="label" style="left:${8*s}px;top:${6*s}px">FraudGuard » aftoxd</div><div class="label" style="left:${8*s}px;top:${74*s}px">Ekwipunek</div>`;
+items.forEach(([slot,src]) => { const p = pos(slot); g += src === "head" ? `<div class="it" style="left:${p.x*s}px;top:${p.y*s}px">${head(64,0)}</div>` : `<img class="it" src="${MC}${src}" style="left:${p.x*s}px;top:${p.y*s}px">`; });
+["diamond_sword","bow","diamond_pickaxe","golden_apple","ender_pearl","cooked_beef","arrow","totem_of_undying","spyglass"].forEach((it,i)=> g += `<img class="it" src="${MC}item/${it}.png" style="left:${(8+i*18)*s}px;top:${143*s}px">`);
+const p16 = pos(16);
+g += `<div class="hover" style="left:${p16.x*s}px;top:${p16.y*s}px;width:64px;height:64px"></div>`;
+g += `<div class="tip" style="left:${(p16.x+14)*s}px;top:${(p16.y-30)*s}px">${mc("§cZbanuj")}<br>${mc("§7Powód: §fKillAura (C)")}<br><br>${mc("§eShift + klik")}</div>`;
+g += `<svg style="position:absolute;left:${(p16.x+10)*s}px;top:${(p16.y+8)*s}px" width="30" height="44" viewBox="0 0 12 18"><path d="M1 1v14l3.6-3.4 2.6 5.6 2.2-1-2.6-5.4H12L1 1Z" fill="#fff" stroke="#000" stroke-width="1" stroke-linejoin="round"/></svg>`;
+document.getElementById("gui").innerHTML = g;
+document.getElementById("embed").innerHTML = `<div class="hd"><span class="av">${logo(22,false).replace('#f7f8f8','#111')}</span>FraudGuard <span class="app">APP</span><span class="tm">dziś o 21:44</span></div>
+<div class="box"><div><h4>Gracz zbanowany</h4><div class="fields"><div><b>Gracz</b>aftoxd</div><div><b>Check</b>KillAura (C)</div><div><b>VL</b>20</div></div></div>${head(56,6)}</div>`;
+</script></body></html>
